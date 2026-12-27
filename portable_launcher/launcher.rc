@@ -1,0 +1,27 @@
+#include <winuser.h>
+1 ICON "gnuradio.ico"
+1 24 "launcher.manifest"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404b0"
+    BEGIN
+      VALUE "CompanyName", "BA4VIL"
+      VALUE "FileDescription", "GNU Radio 3.10.12 中文便携版启动器"
+      VALUE "FileVersion", "1.0.0.0"
+      VALUE "InternalName", "GNU Radio Portable Launcher"
+      VALUE "OriginalFilename", "GNU Radio 中文便携版.exe"
+      VALUE "ProductName", "GNU Radio 3.10.12 中文便携版"
+      VALUE "ProductVersion", "1.0.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x804, 1200
+  END
+END

@@ -11,6 +11,7 @@ description: 操作 Windows 原生中文便携版 GNU Radio 3.10.12（解压即�
 
 便携包解压后，包根 `<package_root>` 含：
 
+- `GNU Radio 中文便携版.exe` — 便携包唯一用户入口：双击直接打开中文 GRC（Qt 版），无控制台、不依赖脚本（普通用户用这个，不需要任何命令行）
 - `grctl.cmd` — CLI 入口，stdout 恒为单个 JSON 对象
 - `grctl_mcp.cmd` — MCP 外壳入口（stdio JSON-RPC 2.0，固定 7 个工具）
 - `grctl/` — 接入层源码
@@ -49,7 +50,7 @@ description: 操作 Windows 原生中文便携版 GNU Radio 3.10.12（解压即�
 
 ## 硬规则（踩过就会失败）
 
-- **`run start` 只接受 `generate_options: no_gui`**；GUI 图在桌面用 `启动 GRC (Qt).cmd` 打开，不要试图后台跑。
+- **`run start` 只接受 `generate_options: no_gui`**；GUI 图在桌面用包根 `GNU Radio 中文便携版.exe`（或 `tools/启动 GRC (Qt).cmd`）打开，不要试图后台跑。
 - **tap 只支持 `blocks_vector_sink_x` 块名**，其它块给 `INVALID_TAP`。`tap` 前先 `run wait` 或稍等，否则可能 `NOT_FOUND`（尚无快照）。
 - **端口类型必须一致**（`complex`/`float`/`int`/`short`/`byte` 不能混连，`validate` 会报 `Source IO type ... does not match sink IO type ...`）；源块与 sink 的 `type` 要对齐。
 - **参数 id 用 `blocks show` 里的真实 id**：例如 `blocks_add_const_vxx` 的常量参数是 `const`（不是 `constant`），`analog_sig_source_x` 的波形是枚举 `analog.GR_COS_WAVE`；写错会 `INVALID_PARAM` 并列出可用参数。

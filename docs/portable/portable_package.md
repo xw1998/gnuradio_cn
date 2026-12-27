@@ -6,20 +6,19 @@
 
 ## 1. 发行包与结构
 
-便携包名：`GNU Radio 3.10.12 中文便携版.zip`（解压得到同名文件夹，约 235.4 MB，16,409 个文件 / 16,417 个 zip 条目含 8 个空目录占位，解压约 875 MB）。打包时排除 `home/` 运行数据与 `__pycache__` / `*.pyc`：首次导入现场编译字节码，实测不影响模块导入与流图。
+便携包名：`GNU Radio 3.10.12 中文便携版.zip`（解压得到同名文件夹，约 235.5 MB，16,419 个文件 / 16,427 个 zip 条目含 8 个空目录占位，解压约 728 MB）。打包时排除 `home/` 运行数据与 `__pycache__` / `*.pyc`：首次导入现场编译字节码，实测不影响模块导入与流图。
 
 ```
 GNU Radio 3.10.12 中文便携版/
-  启动 GRC (Qt).cmd        推荐入口：Qt 版中文 GRC
-  启动 GRC (GTK).cmd       GTK 版中文 GRC
-  Python 交互环境.cmd      带好全部环境变量的 Python 命令行（可拖 .py 脚本运行）
+  GNU Radio 中文便携版.exe 唯一用户入口：双击直接打开中文 GRC（Qt 版），无控制台窗口、不依赖脚本
+  使用说明.txt
+  tools/                   命令行备用入口（高级/可选）：启动 GRC (Qt).cmd、启动 GRC (GTK).cmd、Python 交互环境.cmd
   grctl.cmd                AI / 脚本接入层 CLI 入口（单 JSON 输出）
   grctl_mcp.cmd            MCP 外壳入口（stdio JSON-RPC 2.0）
   grctl/                   接入层源码副本（gblocks/ggraph/gcompiler/grunner/runner_entry/cli/util/mcp_server）
   skill/gnuradio-portable/ 教 AI 使用本包的技能（SKILL.md + references/cli|mcp|workflow|troubleshooting.md）
   docs/portable/           grctl CLI / MCP 冻结接口文档（grctl_cli_v1.md、grctl_mcp_v1.md）
   setenv.cmd               GRROOT/PATH/PYTHONHOME/GR_PREFIX/XDG_*/GR_CONF_*/GRC_BLOCKS_PATH/QT_*/GTK 等
-  使用说明.txt
   bin/   195 个 DLL + python.exe + gnuradio-companion.py
   lib/   Python 3.14 stdlib + site-packages（numpy/scipy/matplotlib/PyQt5/gnuradio/grc）+ girepository
   share/ grc 块定义（中文）、examples、icons、glib schemas、gtk 数据
@@ -28,6 +27,7 @@ GNU Radio 3.10.12 中文便携版/
 
 ## 2. 启动与路径
 
+- **用户入口**：包根 `GNU Radio 中文便携版.exe` 是原生 Win32 启动器（`portable_launcher/launcher.c`，32 位、仅依赖 KERNEL32/USER32/msvcrt，静态链接）。双击后以自身目录为包根，在进程内设置与 `setenv.cmd` 完全相同的环境变量，再以 `CREATE_NO_WINDOW` 启动 `bin\python.exe -u bin\gnuradio-companion.py --qt`，stdout/stderr 重定向到 `home\tmp\gnuradio-launcher.log`；失败时弹出消息框并附日志尾部。可选参数：`--gtk` 用 GTK 版 GRC；把 `.py` 脚本拖到 exe 上会用包内 Python 在控制台运行。`tools/` 下的 `.cmd` 入口仅为高级/脚本备用，与启动器等价。
 - `setenv.cmd` 用 `GRROOT=%~dp0` 推导全部路径，设 `PYTHONHOME=%GRROOT%`、`GR_PREFIX=%GRROOT%`、`GRC_BLOCKS_PATH`、`HOME/XDG_*`、`TMP/TEMP=%GRROOT%\home\tmp`；另设 `PYTHONUTF8=1` / `PYTHONIOENCODING=utf-8`。
 - **中文 / 空格安装路径（原生 UTF-8，无别名）**：早期方案在 `%PUBLIC%` 下建 ASCII 目录联接来绕开路径问题；现在改为**直接支持任意 Unicode 路径**，不建联接、不写包外目录：
   - 运行时新增 `gnuradio-runtime/lib/utf8_env.h`：`gr::detail::env_utf8(name)` 在 Windows 下用 `MultiByteToWideChar(CP_UTF8)` → `_wgetenv` → `WideCharToMultiByte(CP_UTF8)` 读环境变量，非 Windows 走 `getenv`。
@@ -48,7 +48,7 @@ GNU Radio 3.10.12 中文便携版/
 - 断言提示（asserts）：qtgui_freq_sink_x / qtgui_sink_x / qtgui_waterfall_sink_x 已译。
 - 示例 `.grc`：230 个示例中 422 个文件、570 行 options 的 title/description/category 已译（作者/版权/`[GRC Hier Blocks]` 保留；4 条多行截断描述与专有名称保留原文）。
 - GRC 界面菜单/工具栏/对话框：102 条 gettext 译文（`zh_CN/LC_MESSAGES/grc.mo`）。
-- 作者呼号 `BA4VIL` 展示：GRC Qt 窗口标题（`…（GRC 中文版 · BA4VIL）`）、「关于」对话框（标题与正文）、启动欢迎横幅；GTK 窗口标题与「关于」对话框；启动器 `title`；`Python 交互环境.cmd` 欢迎行；`grctl info` / `--version` / `--help`；MCP `initialize` 的 `instructions` 与 `serverInfo`；包内 `使用说明.txt`、`README`、`docs/`、`skill/`。
+- 作者呼号 `BA4VIL` 展示：GRC Qt 窗口标题（`…（GRC 中文版 · BA4VIL）`）、「关于」对话框（标题与正文）、启动欢迎横幅；GTK 窗口标题与「关于」对话框；启动器 `title` 与 exe 图标/版本资源；`tools/Python 交互环境.cmd` 欢迎行；`grctl info` / `--version` / `--help`；MCP `initialize` 的 `instructions` 与 `serverInfo`；包内 `使用说明.txt`、`README`、`docs/`、`skill/`。
 - 校验：577+ 个 `.block.yml` 与 460 个 `.grc` 全部 `yaml.safe_load` 通过；GRC 自身 `Platform.build_library()`（含 jsonschema 校验）`BLOCKS 582 / ERR_MSGS 0`。
 
 ## 4. 实测坑（已在包内修好）
@@ -73,10 +73,11 @@ GNU Radio 3.10.12 中文便携版/
 | GRC Qt / GTK 离屏启动 | GRC_ALIVE（15 s 存活；block paths 指向包内原生路径 `share/gnuradio/grc/blocks`） |
 | 中文化后重打 zip 复测（中文+空格新路径） | PROBE_OK、FLOW_OK、BLOCKS_OK（8/8）、GRC Platform `BLOCKS 582 / ERR_MSGS 0`；GRC_ALIVE ×2 |
 | 原生 UTF-8 路径改造后复测（中文+空格路径副本，无任何联接） | `import gnuradio` / `gr.version()==3.10.12.0`；`blocks.file_source`/`file_sink` 中文文件名读写一致；GRC Qt 离屏 30 s 存活；`grctl.cmd info` 返回原生中文 `blocks_dir`（不经过 `%PUBLIC%`） |
-| 解压即用入口（新 zip 解压到中文+空格路径，`tests/test_extract_ready.py`） | `grctl.cmd` 全流程（info / blocks list 中文关键词 / show / graph new+add+connect+validate+generate / run start --tap / wait / tap / log / status / 未知 key 提示）；`Python 交互环境.cmd` 拖入 `.py` 与交互 REPL；GRC Qt/GTK 离屏存活；`skill/gnuradio-portable/` 与 `docs/portable/` 在包根存在；全程不创建任何联接或 `target.txt` |
+| 解压即用入口（新 zip 解压到中文+空格路径，`tests/test_extract_ready.py`） | `grctl.cmd` 全流程（info / blocks list 中文关键词 / show / graph new+add+connect+validate+generate / run start --tap / wait / tap / log / status / 未知 key 提示）；包根 `GNU Radio 中文便携版.exe` 双击直接打开 GRC Qt（真窗口标题含 `BA4VIL`，另测离屏）；`tools/Python 交互环境.cmd` 拖入 `.py` 与交互 REPL；`tools/启动 GRC (GTK).cmd` 离屏存活；`skill/gnuradio-portable/` 与 `docs/portable/` 在包根存在；全程不创建任何联接或 `target.txt` |
 | 旧版 ASCII 联接遗留 | 不再创建、不再使用；`%PUBLIC%\GNU_Radio_3.10.12_Portable` 若由旧包创建过可手动删除（不占数据） |
 | GRC Qt 真实窗口 | 正常 GUI 启动 30 s 存活且出现窗口标题「GNU Radio 流程图编辑器（GRC 中文版 · BA4VIL）」 |
-| 作者呼号展示（BA4VIL） | `grctl info`/`--version` 含 `author`/`callsign`=`BA4VIL`；`--help` 含作者行；MCP `initialize` 的 `serverInfo` 含 `author`/`callsign`、`instructions` 含作者；GRC Qt 离屏欢迎横幅与窗口标题含 `BA4VIL`；GTK `show_about` 设置作者注释；启动器 `title`、`Python 交互环境.cmd` 欢迎行、`使用说明.txt` 含 `BA4VIL` |
+| 双击即用（包根 exe） | 模拟双击 `GNU Radio 中文便携版.exe`（中文+空格路径）：无控制台窗口，3–30 s 内出现中文 GRC Qt 窗口（标题含 `BA4VIL`），进程存活；环境与 `setenv.cmd` 一致；失败弹框带日志 |
+| 作者呼号展示（BA4VIL） | `grctl info`/`--version` 含 `author`/`callsign`=`BA4VIL`；`--help` 含作者行；MCP `initialize` 的 `serverInfo` 含 `author`/`callsign`、`instructions` 含作者；GRC Qt 离屏欢迎横幅与窗口标题含 `BA4VIL`；GTK `show_about` 设置作者注释；启动器 `title` 与 exe 版本资源、`tools/Python 交互环境.cmd` 欢迎行、`使用说明.txt` 含 `BA4VIL` |
 | `grctl` A1–A10 | 37 PASS / 0 FAIL（最终改动后在 stage 复跑）；解压路径复测见上 |
 | `grctl-mcp` B1–B12 | 54 PASS / 0 FAIL（最终改动后在 stage 复跑）；解压路径复测见上 |
 
@@ -90,4 +91,4 @@ GNU Radio 3.10.12 中文便携版/
 
 ## 8. English Summary
 
-The portable distribution is a self-contained Windows folder (about 235 MB zipped, ~875 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, natively: the GNU Radio runtime was patched to read environment variables and open files as UTF-8 via wide-character Windows APIs (`utf8_env.h`, `_wfopen`/`_wopen`/`std::filesystem::path`), so no ASCII junction alias is created any more. It includes a JSON-only `grctl` CLI kernel, a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools), and a `skill/gnuradio-portable/` skill folder (SKILL.md + references for CLI, MCP, workflow and troubleshooting) that teaches AI clients to use the package; the frozen interface specs are shipped in `docs/portable/` inside the package. The callsign `BA4VIL` is shown in user-facing about/info places: GRC Qt window title, About dialog and welcome banner, GTK window title and About dialog, launcher window titles, the Python REPL banner, `grctl info`/`--version`/`--help`, MCP `initialize` (`instructions` and `serverInfo.title/author/callsign`), and package docs. Verified on a Chinese+space path copy without any junction: `import gnuradio`, Chinese-named file_source/file_sink I/O, GRC Qt offscreen alive for 30 s, and `grctl.cmd info` returning the native Chinese `blocks_dir`. `grctl` 37/37 and `grctl-mcp` 54/54 were re-run and passed on the stage after the final AI-usability changes (error hints, `grctl --help` epilog, MCP instructions), and the updated extraction test (fresh zip on a Chinese+space path, no junction created) passed end to end.
+The portable distribution is a self-contained Windows folder (about 235.5 MB zipped, ~728 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, natively: the GNU Radio runtime was patched to read environment variables and open files as UTF-8 via wide-character Windows APIs (`utf8_env.h`, `_wfopen`/`_wopen`/`std::filesystem::path`), so no ASCII junction alias is created any more. The single user entry is the native launcher `GNU Radio 中文便携版.exe` at the package root: unzip and double-click it to open the Chinese GRC (Qt) directly, with no console window and no `.cmd` script involved (a small 32-bit Win32 launcher built with mingw32, sources in `portable_launcher/`; `.cmd` entries under `tools/` are advanced fallbacks). It includes a JSON-only `grctl` CLI kernel, a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools), and a `skill/gnuradio-portable/` skill folder (SKILL.md + references for CLI, MCP, workflow and troubleshooting) that teaches AI clients to use the package; the frozen interface specs are shipped in `docs/portable/` inside the package. The callsign `BA4VIL` is shown in user-facing about/info places: GRC Qt window title, About dialog and welcome banner, GTK window title and About dialog, launcher window titles, the Python REPL banner, `grctl info`/`--version`/`--help`, MCP `initialize` (`instructions` and `serverInfo.title/author/callsign`), and package docs. Verified on a Chinese+space path copy without any junction: `import gnuradio`, Chinese-named file_source/file_sink I/O, GRC Qt offscreen alive for 30 s, and `grctl.cmd info` returning the native Chinese `blocks_dir`. `grctl` 37/37 and `grctl-mcp` 54/54 were re-run and passed on the stage after the final AI-usability changes (error hints, `grctl --help` epilog, MCP instructions), and the updated extraction test (fresh zip on a Chinese+space path, no junction created) passed end to end.

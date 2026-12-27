@@ -13,6 +13,7 @@
 | [portable/portable_package.md](portable/portable_package.md) | 便携包说明：结构、启动方式、中文化范围、原生 UTF-8 路径处理、AI 接入与 skill、验证与边界 |
 | [portable/grctl_cli_v1.md](portable/grctl_cli_v1.md) | `grctl` CLI v1 冻结接口：命令、JSON 信封、错误码、A1–A10 验收判据 |
 | [portable/grctl_mcp_v1.md](portable/grctl_mcp_v1.md) | `grctl-mcp` 外壳 v1 冻结接口：7 个工具 schema、裁剪、错误码、B1–B12 验收判据 |
+| [../portable_launcher/README.md](../portable_launcher/README.md) | 包根原生启动器 `GNU Radio 中文便携版.exe` 的行为与构建（mingw32 / windres，产物双击直接打开中文 GRC） |
 | [../skill/gnuradio-portable/SKILL.md](../skill/gnuradio-portable/SKILL.md) | AI 技能文件夹：标准工作流与硬规则；`references/` 含 CLI/MCP 速查、端到端示例、排错（便携包根同名副本随包分发） |
 
 说明：
@@ -22,4 +23,4 @@
 
 ## English Summary
 
-Documentation index for the independent Windows-native Chinese distribution of GNU Radio 3.10.12: root README (overview + quick start), Windows source-build guide and demo scripts, portable package notes, and the frozen CLI v1 / MCP v1 specifications, and the `skill/gnuradio-portable/` AI skill (SKILL.md plus CLI/MCP/workflow/troubleshooting references). No machine-specific absolute paths are used; placeholders such as `<package_root>` and `<prefix>` should be replaced locally.
+Documentation index for the independent Windows-native Chinese distribution of GNU Radio 3.10.12: root README (overview + quick start), Windows source-build guide and demo scripts, portable package notes, the native launcher (`portable_launcher/`), the frozen CLI v1 / MCP v1 specifications, and the `skill/gnuradio-portable/` AI skill (SKILL.md plus CLI/MCP/workflow/troubleshooting references). No machine-specific absolute paths are used; placeholders such as `<package_root>` and `<prefix>` should be replaced locally.

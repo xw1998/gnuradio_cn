@@ -2,7 +2,7 @@
 
 独立修改与发行项目：基于 GNU Radio 3.10.12.0 源码与运行时，面向 Windows 10/11 提供**全量中文化、解压即用、不改系统环境**的安装包，并提供面向脚本 / AI 客户端的 `grctl` CLI 与 `grctl-mcp`（MCP）接入层。
 
-作者：BA4VIL（业余无线电呼号）。GRC 窗口标题、关于对话框、启动欢迎横幅、启动器标题、`Python 交互环境.cmd` 欢迎行、`grctl info` / `--version` / `--help`、MCP `initialize` 与 `使用说明.txt` 等展示位置均显示该呼号。
+作者：BA4VIL（业余无线电呼号）。GRC 窗口标题、关于对话框、启动欢迎横幅、启动器标题、`tools/Python 交互环境.cmd` 欢迎行、`grctl info` / `--version` / `--help`、MCP `initialize` 与 `使用说明.txt` 等展示位置均显示该呼号。
 
 > 说明：本仓库**不是**上游官方 GNU Radio 仓库的镜像，也不是简单 fork；上游源码树保留用于从源码构建与二次开发，发行形态与上游不同。原项目版权与许可证见 `COPYING`（GPLv3）。
 
@@ -18,30 +18,33 @@
 
 ## 快速开始
 
-### 1. 使用便携包（推荐）
+### 1. 解压双击即用（无需任何设置）
 
-1. 解压 `GNU Radio 3.10.12 中文便携版.zip` 到任意目录——包括中文或带空格的路径，无需任何额外设置。
-2. 双击包根 `启动 GRC (Qt).cmd`（推荐）或 `启动 GRC (GTK).cmd` 启动中文 GRC。
-3. 需要命令行 Python 时用 `Python 交互环境.cmd`（可拖 `.py` 脚本运行）。
-4. 路径怎么处理：便携包的 GNU Radio 运行库已改为**原生 UTF-8**（环境变量用 `gr::detail::env_utf8` 宽字符读取，文件打开用 `_wfopen`/`_wopen`/`std::filesystem::path`），所以中文与空格路径可以直接运行，**不会**在 `%PUBLIC%` 下建任何 ASCII 目录联接或 `target.txt`；移动包、改名、复制到别处都即开即用。（旧版曾在 `C:\Users\Public\GNU_Radio_3.10.12_Portable` 留过联接，可手动删除，本包不再使用。）
+1. 解压 `GNU Radio 3.10.12 中文便携版.zip` 到任意目录——中文或带空格的路径都可以。
+2. 双击文件夹里的 **`GNU Radio 中文便携版.exe`**，中文 GRC 图形界面直接打开，即可使用。
 
-便携包结构：
+不需要安装 MSYS2 / Python / Qt / GTK，不需要打开命令行，不需要运行任何脚本，也不需要管理员权限。首次启动会稍慢（生成字节码缓存），之后正常；整个文件夹可以随意移动、复制、改名，移动后再双击 exe 照样可用。
+
+> 路径说明：便携包的 GNU Radio 运行库已改为**原生 UTF-8**（环境变量用 `gr::detail::env_utf8` 宽字符读取，文件打开用 `_wfopen`/`_wopen`/`std::filesystem::path`），所以中文与空格路径可以直接运行，**不会**在 `%PUBLIC%` 下建任何 ASCII 目录联接或 `target.txt`。（旧版曾在 `C:\Users\Public\GNU_Radio_3.10.12_Portable` 留过联接，可手动删除，本包不再使用。）
+
+便携包结构（普通使用只需要 exe 和 `使用说明.txt`）：
 
 ```
 GNU Radio 3.10.12 中文便携版/
-  启动 GRC (Qt).cmd / 启动 GRC (GTK).cmd
-  Python 交互环境.cmd
-  grctl.cmd          CLI 入口（单个 JSON 输出）
-  grctl_mcp.cmd      MCP 外壳入口（stdio JSON-RPC 2.0）
-  grctl/             接入层源码副本
-  skill/gnuradio-portable/  给 AI 使用的技能（SKILL.md + references/）
-  docs/portable/     grctl CLI / MCP 冻结接口文档
-  setenv.cmd         环境初始化（相对路径推导）
-  bin/ lib/ share/ etc/ include/ plugins/ home/
+  GNU Radio 中文便携版.exe   双击它 —— 直接打开中文 GRC（Qt 版）
   使用说明.txt
+  bin/ lib/ share/ etc/ include/ plugins/ home/
+  --- 以下是高级 / 可选，普通使用不用管 ---
+  tools/                     命令行备用入口（GRC GTK 版、Python 交互环境）
+  grctl.cmd / grctl_mcp.cmd  AI 与脚本接口（CLI 单个 JSON 输出 / MCP stdio）
+  grctl/                     接入层源码副本
+  skill/gnuradio-portable/   给 AI 使用的技能（SKILL.md + references/）
+  docs/portable/             grctl CLI / MCP 冻结接口文档
+  setenv.cmd                 环境初始化（exe 内置同样的环境；tools 下脚本调用它）
 ```
 
-### 2. `grctl` CLI 示例
+### 2. 高级：`grctl` CLI 示例（可选，普通使用不需要）
+
 
 在包根或任意工作目录调用 `<包根>\grctl.cmd`：
 
@@ -102,6 +105,7 @@ docs/windows_build/gr_demo/              常用模块 / 次要模块验证脚本
 docs/portable/portable_package.md        中文便携包说明（结构、中文化范围、已知边界）
 docs/portable/grctl_cli_v1.md            grctl CLI v1 冻结接口与验收判据
 docs/portable/grctl_mcp_v1.md            grctl-mcp v1 冻结接口与验收判据
+portable_launcher/                       原生启动器源码（launcher.c / 图标 / 清单 / 版本资源；产出包根 exe）
 skill/gnuradio-portable/                 AI 技能文件夹（SKILL.md + references/）
 （其余为 GNU Radio 3.10.12 源码树，可用于从源码构建）
 ```
@@ -118,6 +122,7 @@ skill/gnuradio-portable/                 AI 技能文件夹（SKILL.md + referen
 | 次要模块最小流图 16 项 | 12 PASS / 4 SKIP（硬件或未编入）/ 0 FAIL |
 | 中文便携包 Python 探测 + 流图 + 块冒烟 | PROBE_OK / FLOW_OK / BLOCKS_OK（8/8） |
 | 便携包 `grctl` 验收 A1–A10 | 37 PASS / 0 FAIL（最终改动后在 stage 复跑；中文+空格解压路径见 `docs/portable/portable_package.md` §6） |
+| 便携包双击即用（`GNU Radio 中文便携版.exe`） | 模拟双击在中文+空格路径直接打开中文 GRC（Qt）：进程存活，窗口标题「GNU Radio 流程图编辑器（GRC 中文版） · BA4VIL」；无控制台窗口、不依赖任何脚本 |
 | 便携包 `grctl-mcp` 验收 B1–B12 | 54 PASS / 0 FAIL（同上） |
 | 原生 UTF-8 路径改造（中文+空格路径副本，无任何联接） | PASS：`import gnuradio`、中文文件名 `file_source`/`file_sink` 读写、GRC Qt 离屏 30 s 存活、`grctl info` 返回原生中文 `blocks_dir` |
 | `grctl` 全流程冒烟（中文+空格路径） | PASS：info / blocks list(中文关键词) / show / graph new+add+connect+validate+generate / run start --tap / wait / tap / log / status |
