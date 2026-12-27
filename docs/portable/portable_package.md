@@ -6,7 +6,7 @@
 
 ## 1. 发行包与结构
 
-便携包名：`GNU Radio 3.10.12 中文便携版.zip`（解压得到同名文件夹，约 235.8 MB，16,438 个文件 / 16,446 个 zip 条目含 8 个空目录占位，解压约 695 MB）。打包时排除 `home/` 运行数据与 `__pycache__` / `*.pyc`：首次导入现场编译字节码，实测不影响模块导入与流图。
+便携包名：`GNU Radio 3.10.12 中文便携版.zip`（解压得到同名文件夹，约 235.8 MB，16,449 个文件 / 16,457 个 zip 条目含 8 个空目录占位，解压约 695 MB）。打包时排除 `home/` 运行数据与 `__pycache__` / `*.pyc`：首次导入现场编译字节码，实测不影响模块导入与流图。
 
 ```
 GNU Radio 3.10.12 中文便携版/
@@ -21,7 +21,7 @@ GNU Radio 3.10.12 中文便携版/
   setenv.cmd               GRROOT/PATH/PYTHONHOME/GR_PREFIX/XDG_*/GR_CONF_*/GRC_BLOCKS_PATH/QT_*/GTK 等
   bin/   近 200 个 DLL（含 libhackrf.dll、libSoapySDR.dll）+ hackrf_info/sweep/transfer.exe + python.exe + gnuradio-companion.py
   lib/   Python 3.14 stdlib + site-packages（numpy/scipy/matplotlib/PyQt5/gnuradio/grc）+ girepository + SoapySDR/modules0.9/libHackRFSupport.dll
-  share/ grc 块定义（中文）、examples、icons、glib schemas、gtk 数据
+  share/ grc 块定义（中文）、examples（含随包例程 wireless_demod）、icons、glib schemas、gtk 数据
   etc/ include/ plugins/ home/
 ```
 
@@ -33,6 +33,8 @@ GNU Radio 3.10.12 中文便携版/
   - 运行时新增 `gnuradio-runtime/lib/utf8_env.h`：`gr::detail::env_utf8(name)` 在 Windows 下用 `MultiByteToWideChar(CP_UTF8)` → `_wgetenv` → `WideCharToMultiByte(CP_UTF8)` 读环境变量，非 Windows 走 `getenv`。
   - `constants.cc.in`（`GR_PREFIX`）、`sys_paths.cc`（TMP/HOME/APPDATA/GR_PREFS_PATH/XDG_* 等）改用 `env_utf8`；`prefs.cc` 的 `option_to_env()` 返回 thread_local UTF-8 字符串（修掉 `GR_CONF_*` 以 ANSI/GBK 传给 Python 造成 GRC `UnicodeDecodeError` 的问题）。
   - `prefs.cc`、`file_sink_base.cc`、`file_source_impl.cc`、`fft.cc`、`gr-trellis/fsm.cc`、`gr-trellis/interleaver.cc`、`gr-fec/alist.cc`、`gr-fec/fec_mtrx_impl.cc`、`gr-iio/device_source_impl.cc` 的文件打开改为宽字符路径（`_wfopen` / `_wopen` / `std::ifstream{fspath}`）。
+  - `gr-blocks/lib/wavfile_sink_impl.cc`、`wavfile_source_impl.cc` 经新增的 `gr-blocks/lib/wavfile_sf_open.h`（Windows 下 UTF-8 → UTF-16 调 libsndfile `sf_wchar_open`）打开 WAV，中文路径可正常读写音频（无线解调例程在中文路径下输出 WAV 即依赖此项）。
+  - `gr-fft/lib/fft.cc` 的 FFTW wisdom 锁文件改用 `_wopen` 与宽字符 `boost::interprocess::file_lock`（并让 `lock_wisdom()` 在初始化抛异常时释放互斥锁）：中文路径下 FFT 块（OFDM 环回、频谱等）不会再报 `Failed to create FFTW wisdom lockfile`。
   - `setenv.cmd` 删除了调用 `etc/portable_root.py` 建联接的整段；该脚本不再被引用，并在 `build_zip.py` 中排除，不再随 zip 分发（仅开发 stage 中保留为旧方案遗留）。
   - 实测：中文+空格路径副本（无联接）下 `import gnuradio`、`blocks.file_source/file_sink` 中文文件名读写、GRC Qt 离屏启动 30 s 存活、`grctl.cmd info` 返回原生中文 `blocks_dir` 全部通过。
 - 包内 Python 3.14（MSYS2 UCRT 构建）的 `os.path.normpath` 输出正斜杠（`os.path.sep == '/'`），涉及路径比较时按 `normcase` 归一化。
@@ -89,7 +91,17 @@ GNU Radio 3.10.12 中文便携版/
 - 配置项在 `home\.config\gnuradio\config.conf` 的 `[Windows]` 段：`stability`（默认 true）、`timer_resolution_ms`（默认 1）、`process_priority`（默认 above_normal）、`thread_priority`（默认 above_normal）；不写即默认开启。
 - HackRF：包内 `bin\libhackrf.dll`、`hackrf_info/sweep/transfer.exe`、`lib\SoapySDR\modules0.9\libHackRFSupport.dll`，GRC 专用块「Soapy HackRF 输入」（`soapy_hackrf_source`）；Windows 需自行绑定 WinUSB 驱动（如 Zadig），详见 `docs/portable/windows_stability.md`。
 
-## 8. 已知边界
+## 8. 无线解调工作例程（FM / AM / WiFi / LTE）
+
+便携包 `share/gnuradio/examples/wireless_demod/`（仓库 `examples/wireless_demod/`）随包附带 8 个 GRC 流图 + 2 个 Python 脚本，GRC「示例浏览器」中自动出现为 **无线解调例程** 分组。完整说明见包内 `share/gnuradio/examples/wireless_demod/README.md`（仓库 `examples/wireless_demod/README.md`），要点：
+
+- **FM / AM 广播（完整解调）**：`fm_broadcast_hackrf.grc`（默认 104.0 MHz，2.4 Msps → 480 kHz 中频 → 48 kHz 音频，Qt 射频频谱 / 瀑布图 / 音频频谱）、`am_broadcast_hackrf.grc`（默认 1197 kHz，2.4 Msps → 240 kHz 中频 → 包络检波 → 48 kHz 音频）；另有离线文件解调图 `fm_broadcast_file.grc` / `am_broadcast_file.grc`。
+- **WiFi / 4G LTE（物理层 OFDM 环回 + 频段监视）**：`wifi_80211_ofdm_loopback.grc`（802.11a/g 数值：64 点 FFT、16 采样 CP、48 数据 + 4 导频子载波、BPSK 帧头、QPSK 载荷、扰码、AWGN）与 `lte_ofdm_downlink_loopback.grc`（LTE 风格下行：15 kHz 间隔、1.92 Msps、128 点 FFT、普通 CP 9 采样、6 个资源块、参考符号）；`wifi_2g4_monitor.grc`（默认 2437 MHz）与 `lte_band_monitor.grc`（默认 1890 MHz）用 20 Msps 8 位 IQ（`sc8`，经「整数字节转复数」转回复浮点显示）显示频谱 + 瀑布图。
+- **脚本**：`demo_broadcast_offline.py` 合成 1 kHz 单音 FM/AM 演示 IQ 并按离线图解调、校验主音与电平；`verify_examples.py` 一键自检全部例程（离线演示、8 个 `.grc` 校验与生成、离线图实跑、两个 OFDM 环回收发字节一致，共 13 项）。
+- **边界**：FM/AM 是完整广播解调（FM 为单声道，不做立体声解码）；WiFi/LTE 例程不包含 MAC/协议栈解码（完整 802.11 收包需 gr-ieee802-11 OOT，LTE 协议解码需 srsRAN / OpenAirInterface 等，便携包不含）；全部为接收流程，不含发射。
+- **实测**：FM 104.0 MHz 为实测最强台（55.8 dB），AM 1197 kHz 最强（比本底高约 27 dB）；离线演示输出 48 kHz WAV 主频 1000.0 Hz（FM RMS −9.9 dBFS、AM −17.5 dBFS，无削波）；两个 OFDM 环回均正确恢复 50 字节载荷；4 个 Qt 实时/监视图接 HackRF One 离屏各运行约 8 s 无报错；`verify_examples.py` 13/13 通过（stage 与解压包内均实测）。
+
+## 9. 已知边界
 
 - `grctl` / `grctl-mcp` 的 `run start` 只支持 `generate_options: no_gui`；tap 只支持 `blocks_vector_sink_x`（长流积累内存，长跑请用 file sink）。
 - GRC 3.10.12 自身很宽松：未知块 id 静默丢弃、悬空连接只打 traceback 仍生成 `.py`；`grctl` 在 validate/generate 前加了结构预检，返回 `COMPILE_ERROR`。
@@ -97,6 +109,6 @@ GNU Radio 3.10.12 中文便携版/
 - 所有运行态文件写在状态目录（默认 `./.grctl/`）；MCP 裁剪落盘文件只增不删，v1 不自动清理。
 - 首次运行 GRC / Python 略慢（现场编译字节码 + 杀软扫描），之后正常。
 
-## 9. English Summary
+## 10. English Summary
 
-The portable distribution is a self-contained Windows folder (about 235.8 MB zipped, ~695 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, natively: the GNU Radio runtime was patched to read environment variables and open files as UTF-8 via wide-character Windows APIs (`utf8_env.h`, `_wfopen`/`_wopen`/`std::filesystem::path`), so no ASCII junction alias is created any more. The single user entry is the native launcher `GNU Radio 中文便携版.exe` at the package root: unzip and double-click it to open the Chinese GRC (Qt) directly, with no console window and no `.cmd` script involved (a small 32-bit Win32 launcher built with mingw32, sources in `portable_launcher/`; `.cmd` entries under `tools/` are advanced fallbacks). It includes a JSON-only `grctl` CLI kernel, a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools), and a `skill/gnuradio-portable/` skill folder (SKILL.md + references for CLI, MCP, workflow and troubleshooting) that teaches AI clients to use the package; the frozen interface specs are shipped in `docs/portable/` inside the package. The callsign `BA4VIL` is kept only in places reached by opening About/info (About dialog, startup welcome banner, the Python REPL banner, `grctl info`/`--version`/`--help`, MCP `initialize` `instructions` and `serverInfo.title/author/callsign`, and package docs); window titles do not show it. Windows stability and HackRF support are covered in `docs/portable/windows_stability.md`: runtime fixes for thread naming/priority/affinity, real-time scheduling, a reference-counted flowgraph runtime guard (timer resolution, EcoQoS, priority lift, restored on stop, configurable via `[Windows]` in `config.conf`), gr-soapy overflow rate-limiting, SoapyHackRF and libhackrf patches; the package bundles libhackrf, `hackrf_info/sweep/transfer`, SoapyHackRF and gr-soapy, and a HackRF One at 20 Msps measured min output ratio 0.9996–0.9997 with zero overflows across idle, loaded and 60 s soak runs, plus 16 clean start/stop cycles. Verified on a Chinese+space path copy without any junction: `import gnuradio`, Chinese-named file_source/file_sink I/O, GRC Qt offscreen alive for 30 s, and `grctl.cmd info` returning the native Chinese `blocks_dir`. `grctl` 37/37 and `grctl-mcp` 54/54 were re-run and passed on the stage after the final AI-usability changes (error hints, `grctl --help` epilog, MCP instructions), and the updated extraction test (fresh zip on a Chinese+space path, no junction created) passed end to end.
+The portable distribution is a self-contained Windows folder (about 235.8 MB zipped, ~695 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, natively: the GNU Radio runtime was patched to read environment variables and open files as UTF-8 via wide-character Windows APIs (`utf8_env.h`, `_wfopen`/`_wopen`/`std::filesystem::path`), so no ASCII junction alias is created any more (including the FFTW wisdom lockfile, opened with `_wopen` plus a wide-char file lock, and WAV files via `sf_wchar_open`). The single user entry is the native launcher `GNU Radio 中文便携版.exe` at the package root: unzip and double-click it to open the Chinese GRC (Qt) directly, with no console window and no `.cmd` script involved (a small 32-bit Win32 launcher built with mingw32, sources in `portable_launcher/`; `.cmd` entries under `tools/` are advanced fallbacks). It includes a JSON-only `grctl` CLI kernel, a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools), and a `skill/gnuradio-portable/` skill folder (SKILL.md + references for CLI, MCP, workflow and troubleshooting) that teaches AI clients to use the package; the frozen interface specs are shipped in `docs/portable/` inside the package. The callsign `BA4VIL` is kept only in places reached by opening About/info (About dialog, startup welcome banner, the Python REPL banner, `grctl info`/`--version`/`--help`, MCP `initialize` `instructions` and `serverInfo.title/author/callsign`, and package docs); window titles do not show it. Windows stability and HackRF support are covered in `docs/portable/windows_stability.md`: runtime fixes for thread naming/priority/affinity, real-time scheduling, a reference-counted flowgraph runtime guard (timer resolution, EcoQoS, priority lift, restored on stop, configurable via `[Windows]` in `config.conf`), gr-soapy overflow rate-limiting, SoapyHackRF and libhackrf patches; the package bundles libhackrf, `hackrf_info/sweep/transfer`, SoapyHackRF and gr-soapy, and a HackRF One at 20 Msps measured min output ratio 0.9996–0.9997 with zero overflows across idle, loaded and 60 s soak runs, plus 16 clean start/stop cycles. It also ships wireless demodulation examples under `share/gnuradio/examples/wireless_demod/` (8 GRC flowgraphs + 2 Python scripts, listed in the GRC Example Browser): real-time HackRF FM/AM broadcast receivers (default 104.0 MHz / 1197 kHz), offline FM/AM file demodulators, 802.11a/g and LTE-style OFDM PHY loopbacks, and 2.4 GHz WiFi / LTE band monitors at 20 Msps using 8-bit IQ (`sc8`); `verify_examples.py` passes 13/13. WiFi and LTE examples are PHY-level loopbacks plus spectrum monitors, not full protocol decoders. Verified on a Chinese+space path copy without any junction: `import gnuradio`, Chinese-named file_source/file_sink I/O, GRC Qt offscreen alive for 30 s, and `grctl.cmd info` returning the native Chinese `blocks_dir`. `grctl` 37/37 and `grctl-mcp` 54/54 were re-run and passed on the stage after the final AI-usability changes (error hints, `grctl --help` epilog, MCP instructions), and the updated extraction test (fresh zip on a Chinese+space path, no junction created) passed end to end.

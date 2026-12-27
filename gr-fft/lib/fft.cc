@@ -65,23 +65,38 @@ static void wisdom_lock_init()
     fs::path path = gr::paths::cache();
     fs::create_directories(path);
     const auto wisdom_lock_file = path / WISDOM_LOCKFILE;
+#ifdef _WIN32
+    // _wopen: the narrow open() takes ANSI code page bytes, so it fails for
+    // non-ASCII install paths (e.g. Chinese folder names).
+    int fd = _wopen(wisdom_lock_file.wstring().c_str(),
+                    O_WRONLY | O_CREAT | O_NOCTTY | O_NONBLOCK,
+                    0666);
+#else
     int fd = open(wisdom_lock_file.string().c_str(),
                   O_WRONLY | O_CREAT | O_NOCTTY | O_NONBLOCK,
                   0666);
+#endif
     if (fd < 0) {
         throw std::runtime_error("Failed to create FFTW wisdom lockfile: " +
                                  wisdom_lock_file.string());
     }
     close(fd);
+#ifdef _WIN32
+    wisdom_lock = boost::interprocess::file_lock(wisdom_lock_file.wstring().c_str());
+#else
     wisdom_lock = boost::interprocess::file_lock(wisdom_lock_file.c_str());
+#endif
     wisdom_lock_init_done = true;
 }
 
 static void lock_wisdom()
 {
-    wisdom_thread_mutex.lock();
+    // Hold the mutex across wisdom_lock_init(); if init throws, unlock it again
+    // instead of leaving the planner mutex permanently locked.
+    std::unique_lock<std::mutex> lock(wisdom_thread_mutex);
     wisdom_lock_init();
     wisdom_lock.lock();
+    lock.release();
 }
 
 static void unlock_wisdom()

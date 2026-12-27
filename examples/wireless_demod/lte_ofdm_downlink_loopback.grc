@@ -1,0 +1,302 @@
+options:
+  parameters:
+    alias: ''
+    author: BA4VIL
+    catch_exceptions: 'True'
+    category: 无线解调例程
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: 按 LTE 1.4 MHz 下行参数（15 kHz 子载波间隔、1.92 MHz 采样率、128 点 FFT、普通循环前缀 9 采样≈4.7 µs、6 个资源块 72 个有效子载波、每 6 个子载波一个参考符号、BPSK 帧头、QPSK 载荷）做 OFDM 调制→AWGN 信道→解调，校验接收字节与发送载荷一致。属 LTE 风格的物理层 OFDM 教学/验证例程，不是完整的 LTE 下行协议解码（完整解码需 srsRAN 等外部工具）。
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: lte_ofdm_downlink_loopback
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: 4G LTE 风格 OFDM 下行环回
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 12.0
+    rotation: 0
+    state: enabled
+blocks:
+- name: fft_len
+  id: variable
+  parameters:
+    value: '128'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 20.0
+    rotation: 0
+    state: enabled
+- name: cp_len
+  id: variable
+  parameters:
+    value: '9'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: packet_len
+  id: variable
+  parameters:
+    value: '50'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 180.0
+    rotation: 0
+    state: enabled
+- name: noise_voltage
+  id: variable
+  parameters:
+    value: '0.01'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 260.0
+    rotation: 0
+    state: enabled
+- name: freq_offset
+  id: variable
+  parameters:
+    value: '0.001'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 340.0
+    rotation: 0
+    state: enabled
+- name: payload
+  id: variable
+  parameters:
+    value: tuple(b"GNU Radio LTE-style OFDM downlink payload test OK!")
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 420.0
+    rotation: 0
+    state: enabled
+- name: tx_bytes
+  id: variable
+  parameters:
+    value: payload + (0,) * (packet_len * 4 - len(payload))
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 500.0
+    rotation: 0
+    state: enabled
+- name: tx_bytes_src
+  id: blocks_vector_source_x
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: byte
+    vector: tx_bytes
+    tags: ()
+    repeat: 'False'
+    vlen: '1'
+    comment: 测试载荷（50 字节）后补零帧，便于接收端冲刷
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 140.0
+    rotation: 0
+    state: enabled
+- name: packetizer
+  id: blocks_stream_to_tagged_stream
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: byte
+    vlen: '1'
+    packet_len: packet_len
+    len_tag_key: '"packet_len"'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 240.0
+    rotation: 0
+    state: enabled
+- name: ofdm_tx
+  id: digital_ofdm_tx
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    fft_len: fft_len
+    cp_len: cp_len
+    packet_len_key: '"packet_len"'
+    occupied_carriers: ((-35, -34, -33, -32, -31, -29, -28, -27, -26, -25, -23, -22, -21, -20, -19, -17, -16, -15, -14, -13, -11, -10, -9, -8, -7, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35),)
+    pilot_carriers: ((-36, -30, -24, -18, -12, -6, 6, 12, 18, 24, 30, 36),)
+    pilot_symbols: ((1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), (1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1), (-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1), (-1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1),)
+    sync_word1: ''
+    sync_word2: ''
+    header_mod: '"BPSK"'
+    payload_mod: '"QPSK"'
+    rolloff: '0'
+    scramble_bits: 'True'
+    log: 'False'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 340.0
+    rotation: 0
+    state: enabled
+- name: channel
+  id: channels_channel_model
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    noise_voltage: noise_voltage
+    freq_offset: freq_offset
+    epsilon: '1.0'
+    taps: '1.0'
+    seed: '0'
+    block_tags: 'False'
+    comment: AWGN 信道 + 微小频偏
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 520.0
+    rotation: 0
+    state: enabled
+- name: ofdm_rx
+  id: digital_ofdm_rx
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    fft_len: fft_len
+    cp_len: cp_len
+    packet_len_key: '"rx_len"'
+    occupied_carriers: ((-35, -34, -33, -32, -31, -29, -28, -27, -26, -25, -23, -22, -21, -20, -19, -17, -16, -15, -14, -13, -11, -10, -9, -8, -7, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35),)
+    pilot_carriers: ((-36, -30, -24, -18, -12, -6, 6, 12, 18, 24, 30, 36),)
+    pilot_symbols: ((1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), (1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1), (-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1), (-1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1),)
+    sync_word1: ''
+    sync_word2: ''
+    header_mod: '"BPSK"'
+    payload_mod: '"QPSK"'
+    scramble_bits: 'True'
+    log: 'False'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 640.0
+    rotation: 0
+    state: enabled
+- name: rx_bytes
+  id: blocks_vector_sink_x
+  parameters:
+    alias: ''
+    affinity: ''
+    type: byte
+    vlen: '1'
+    reserve_items: '4096'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 740.0
+    rotation: 0
+    state: enabled
+connections:
+- - tx_bytes_src
+  - '0'
+  - packetizer
+  - '0'
+- - packetizer
+  - '0'
+  - ofdm_tx
+  - '0'
+- - ofdm_tx
+  - '0'
+  - channel
+  - '0'
+- - channel
+  - '0'
+  - ofdm_rx
+  - '0'
+- - ofdm_rx
+  - '0'
+  - rx_bytes
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.10.0

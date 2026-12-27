@@ -1,0 +1,335 @@
+options:
+  parameters:
+    alias: ''
+    author: BA4VIL
+    catch_exceptions: 'True'
+    category: 无线解调例程
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: 用 HackRF One 以 20 Msps（8 位 IQ）监视 4G LTE 频段（默认 1890 MHz，中国移动 Band 39 1900 MHz 附近），显示射频频谱与瀑布图。可看到 20 MHz LTE 载波占用、TDD 上下行交替和小区信号强度，但本图只做物理层频谱监视，不做 LTE 下行协议解码（完整解码需 srsRAN/OpenAirInterface 等外部工具；可用 lte_ofdm_downlink_loopback.grc 验证 LTE 风格下行 OFDM 调制解调）。改「中心频率」可看 Band 1/3/5/8/39/40/41 等频段。
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: lte_band_monitor
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: 4G LTE 频段监视（HackRF 实时）
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 12.0
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    value: 20e6
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 20.0
+    rotation: 0
+    state: enabled
+- name: center_freq
+  id: variable_qtgui_entry
+  parameters:
+    label: 中心频率 (Hz)
+    type: real
+    value: 1890e6
+    entry_signal: editingFinished
+    gui_hint: 0,0,1,1
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: gain_lna
+  id: variable_qtgui_range
+  parameters:
+    label: LNA 增益 (dB)
+    rangeType: float
+    value: '24'
+    start: '0'
+    stop: '40'
+    step: '1'
+    widget: counter_slider
+    orient: QtCore.Qt.Horizontal
+    min_len: '200'
+    gui_hint: 0,1,1,1
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 180.0
+    rotation: 0
+    state: enabled
+- name: gain_vga
+  id: variable_qtgui_range
+  parameters:
+    label: VGA 增益 (dB)
+    rangeType: float
+    value: '20'
+    start: '0'
+    stop: '62'
+    step: '2'
+    widget: counter_slider
+    orient: QtCore.Qt.Horizontal
+    min_len: '200'
+    gui_hint: 0,2,1,1
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 260.0
+    rotation: 0
+    state: enabled
+- name: amp
+  id: variable
+  parameters:
+    value: 'False'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 340.0
+    rotation: 0
+    state: enabled
+- name: hackrf
+  id: soapy_hackrf_source
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: sc8
+    dev_args: ''
+    samp_rate: samp_rate
+    bandwidth: '0'
+    center_freq: center_freq
+    amp: amp
+    gain: gain_lna
+    vga: gain_vga
+    comment: HackRF One（SoapySDR）。频率在界面输入框改，增益用滑块调。
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 60
+    - 300.0
+    rotation: 0
+    state: enabled
+- name: to_complex
+  id: blocks_interleaved_char_to_complex
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    scale_factor: '127.0'
+    vector_input: 'True'
+    comment: 8 位 IQ（USB2 才能跑到 20 Msps）转成浮点复数给频谱显示
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 300
+    - 360.0
+    rotation: 0
+    state: enabled
+- name: rf_spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    name: '"LTE 频段频谱"'
+    fftsize: '2048'
+    freqhalf: 'True'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    norm_window: 'False'
+    fc: center_freq
+    bw: samp_rate
+    grid: 'False'
+    autoscale: 'False'
+    average: 'False'
+    ymin: '-130'
+    ymax: '0'
+    label: '"功率谱"'
+    units: '"dB"'
+    nconnections: '1'
+    update_time: '0.10'
+    showports: 'True'
+    gui_hint: 2,0,2,3
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_level: '0.0'
+    tr_chan: '0'
+    tr_tag: '""'
+    ctrlpanel: 'False'
+    legend: 'True'
+    axislabels: 'True'
+    label1: ''
+    width1: '1'
+    color1: '"blue"'
+    alpha1: '1.0'
+    label2: ''''''
+    width2: '1'
+    color2: '"red"'
+    alpha2: '1.0'
+    label3: ''''''
+    width3: '1'
+    color3: '"green"'
+    alpha3: '1.0'
+    label4: ''''''
+    width4: '1'
+    color4: '"black"'
+    alpha4: '1.0'
+    label5: ''''''
+    width5: '1'
+    color5: '"cyan"'
+    alpha5: '1.0'
+    label6: ''''''
+    width6: '1'
+    color6: '"magenta"'
+    alpha6: '1.0'
+    label7: ''''''
+    width7: '1'
+    color7: '"yellow"'
+    alpha7: '1.0'
+    label8: ''''''
+    width8: '1'
+    color8: '"dark red"'
+    alpha8: '1.0'
+    label9: ''''''
+    width9: '1'
+    color9: '"dark green"'
+    alpha9: '1.0'
+    label10: ''''''
+    width10: '1'
+    color10: '"dark blue"'
+    alpha10: '1.0'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 600
+    - 200.0
+    rotation: 0
+    state: enabled
+- name: rf_waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    name: '""'
+    fftsize: '2048'
+    freqhalf: 'True'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: center_freq
+    bw: samp_rate
+    int_min: '-110'
+    int_max: '0'
+    grid: 'False'
+    nconnections: '1'
+    update_time: '0.10'
+    showports: 'True'
+    gui_hint: 4,0,2,3
+    legend: 'True'
+    label1: ''
+    axislabels: 'True'
+    color1: '0'
+    alpha1: '1.0'
+    label2: ''
+    color2: '1'
+    alpha2: '1.0'
+    label3: ''
+    color3: '2'
+    alpha3: '1.0'
+    label4: ''
+    color4: '3'
+    alpha4: '1.0'
+    label5: ''
+    color5: '5'
+    alpha5: '1.0'
+    label6: ''
+    color6: '6'
+    alpha6: '1.0'
+    label7: ''
+    color7: '0'
+    alpha7: '1.0'
+    label8: ''
+    color8: '0'
+    alpha8: '1.0'
+    label9: ''
+    color9: '0'
+    alpha9: '1.0'
+    label10: ''
+    color10: '0'
+    alpha10: '1.0'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 600
+    - 420.0
+    rotation: 0
+    state: enabled
+connections:
+- - hackrf
+  - '0'
+  - to_complex
+  - '0'
+- - to_complex
+  - '0'
+  - rf_spectrum
+  - '0'
+- - to_complex
+  - '0'
+  - rf_waterfall
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.10.0

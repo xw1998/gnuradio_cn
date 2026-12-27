@@ -14,6 +14,7 @@
 #endif
 
 #include "wavfile_source_impl.h"
+#include "wavfile_sf_open.h"
 #include <gnuradio/io_signature.h>
 #include <sys/types.h>
 #include <stdexcept>
@@ -38,7 +39,7 @@ wavfile_source_impl::wavfile_source_impl(const char* filename, bool repeat)
 
     sfinfo.format = 0;
     errno = 0;
-    if (!(d_fp = sf_open(filename, SFM_READ, &sfinfo))) {
+    if (!(d_fp = wavfile_sf_open(filename, SFM_READ, &sfinfo))) {
         if (errno) {
             d_logger->error("sf_open failed: {:s}: {:s}", filename, strerror(errno));
         } else {

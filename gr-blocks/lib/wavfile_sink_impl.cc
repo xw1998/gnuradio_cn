@@ -13,6 +13,7 @@
 #endif
 
 #include "wavfile_sink_impl.h"
+#include "wavfile_sf_open.h"
 #include <gnuradio/io_signature.h>
 #include <gnuradio/thread/thread.h>
 #include <cstring>
@@ -118,7 +119,7 @@ bool wavfile_sink_impl::open_file_for_append()
     // We are appending to an existing file, be extra careful here.
     sfinfo.format = 0;
     errno = 0;
-    if (!(d_new_fp = sf_open(d_filename.c_str(), SFM_RDWR, &sfinfo))) {
+    if (!(d_new_fp = wavfile_sf_open(d_filename, SFM_RDWR, &sfinfo))) {
         if (errno) {
             d_logger->error("sf_open(1) failed: {:s}: {:s}", d_filename, strerror(errno));
         } else {
@@ -224,7 +225,7 @@ bool wavfile_sink_impl::open_file_for_rewrite()
         break;
     }
     errno = 0;
-    if (!(d_new_fp = sf_open(d_filename.c_str(), SFM_WRITE, &sfinfo))) {
+    if (!(d_new_fp = wavfile_sf_open(d_filename, SFM_WRITE, &sfinfo))) {
         if (errno) {
             d_logger->error("sf_open(2) failed: {:s}: {:s}", d_filename, strerror(errno));
         } else {
