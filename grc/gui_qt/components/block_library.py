@@ -67,7 +67,7 @@ class BlockSearchBar(QLineEdit):
         if block_key:
             self.parent.add_block(block_key)
         else:
-            log.info(f"No block named {label}")
+            log.info(f"未找到名为 {label} 的模块")
         self.clr()
 
 
@@ -84,8 +84,8 @@ class LibraryView(QTreeView):
         QTreeView.__init__(self, parent)
         self.library = parent.parent()
         self.contextMenu = QMenu()
-        self.example_action = QAction("Examples...")
-        self.add_to_fg_action = QAction("Add to flowgraph")
+        self.example_action = QAction("示例...")
+        self.add_to_fg_action = QAction("添加到流程图")
         self.example_action.triggered.connect(self.view_examples)
         self.add_to_fg_action.triggered.connect(self.add_block)
         self.contextMenu.addAction(self.example_action)
@@ -125,7 +125,7 @@ class BlockLibrary(QDockWidget, base.Component):
         self.blocklibrary_expanded = self.qsettings.value('grc/blocklibrary_expanded', type=bool)
 
         self.setObjectName("block_library")
-        self.setWindowTitle("Block Library")
+        self.setWindowTitle("模块库")
 
         # TODO: Pull from preferences and revert to default if not found?
         self.resize(400, 300)
@@ -163,7 +163,7 @@ class BlockLibrary(QDockWidget, base.Component):
         self._library = library
 
         search_bar = BlockSearchBar(self)
-        search_bar.setPlaceholderText("Find a block")
+        search_bar.setPlaceholderText("查找模块")
         self._search_bar = search_bar
 
         # Add widgets to the component
@@ -246,7 +246,7 @@ class BlockLibrary(QDockWidget, base.Component):
         # Loop through all of the blocks and create the nested hierarchy (this can be unlimited nesting)
         # This takes advantage of Python's use of references to move through the nested layers
 
-        log.info("Loading blocks")
+        log.info("正在加载模块")
         block_tree = {}
         for block in self.platform.blocks.values():
             if block.category:

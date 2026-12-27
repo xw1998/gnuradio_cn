@@ -85,7 +85,7 @@ class Console(QtWidgets.QDockWidget, base.Component):
         self.qsettings = self.app.qsettings
 
         self.setObjectName('console')
-        self.setWindowTitle('Console')
+        self.setWindowTitle('控制台')
         self.level = level
 
         # GUI Widgets
@@ -182,7 +182,7 @@ class Console(QtWidgets.QDockWidget, base.Component):
 
         log.debug("Creating menus")
 
-        console_menu = QtWidgets.QMenu("&Console")
+        console_menu = QtWidgets.QMenu("控制台(&C)")
         console_menu.setObjectName("console::menu")
 
         # Not needed, we have FileHandler logging in main.py
@@ -210,7 +210,7 @@ class Console(QtWidgets.QDockWidget, base.Component):
         self._text.clear()
 
     def save_triggered(self):
-        log.warning("Save reports not implemented")
+        log.warning("保存报告功能尚未实现")
 
     def show_level_toggled(self, checked):
         self.handler.show_level = checked
@@ -257,15 +257,28 @@ class ReportsHandler(logging.Handler):  # Inherit from logging.Handler
         else:
             return output.format("<font color=\"Blue\"><b>", level, "</b></font>")
 
+    _LEVEL_ZH_SHORT = {
+        "DEBUG": "调",
+        "INFO": "信",
+        "WARNING": "警",
+        "ERROR": "错",
+        "CRITICAL": "严",
+    }
+    _LEVEL_ZH_LONG = {
+        "DEBUG": "调试",
+        "INFO": "信息",
+        "WARNING": "警告",
+        "ERROR": "错误",
+        "CRITICAL": "严重",
+    }
+
     def formatLevelShort(self, levelname):
-        return f'[{levelname[0:1]}]'
+        return f'[{self._LEVEL_ZH_SHORT.get(levelname, levelname[0:1])}]'
 
     def formatLevelLong(self, levelname):
         output = "{0:<10}"
-        if levelname in ["DEBUG", "INFO", "WARNING"]:
-            return output.format(f'[{levelname.capitalize()}]')
-        else:
-            return output.format(f'[{levelname.upper()}]')
+        zh = self._LEVEL_ZH_LONG.get(levelname, levelname.capitalize())
+        return output.format(f'[{zh}]')
 
     def formatOutput(self):
         ''' Returns the correct output format based on internal settings '''

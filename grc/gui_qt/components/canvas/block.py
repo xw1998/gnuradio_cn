@@ -171,7 +171,7 @@ class GUIBlock(QGraphicsItem):
 
         if self.show_complexity and self.core.key == "options":
             complexity = flow_graph_complexity.calculate(self.parent)
-            self.markups.append('Complexity: {num} bal'.format(
+            self.markups.append('复杂度：{num} 个单位'.format(
                 num=Utils.num_to_str(complexity)))
 
         if self.show_block_comments and self.core.comment:
@@ -386,7 +386,7 @@ class GUIBlock(QGraphicsItem):
             self.setSelected(True)
 
         self.right_click_menu = self.scene()._app().MainWindow.menus["edit"]
-        example_action = QAction("Examples...")
+        example_action = QAction("示例...")
         example_action.triggered.connect(self.view_examples)
         self.right_click_menu.addAction(example_action)
         self.right_click_menu.exec_(e.screenPos())

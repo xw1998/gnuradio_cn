@@ -66,6 +66,15 @@ Keys = QtGui.QKeySequence
 QStyle = QtWidgets.QStyle
 
 
+def _info_box(parent, title, text):
+    box = QtWidgets.QMessageBox(parent)
+    box.setWindowTitle(title)
+    box.setText(text)
+    box.setStandardButtons(QtWidgets.QMessageBox.Ok)
+    box.button(QtWidgets.QMessageBox.Ok).setText(_("OK"))
+    box.exec_()
+
+
 class MainWindow(QtWidgets.QMainWindow, base.Component):
     def __init__(self, file_path=[]):
         QtWidgets.QMainWindow.__init__(self)
@@ -189,7 +198,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             self.restoreGeometry(self.app.qsettings.value("window/geometry"))
             self.restoreState(self.app.qsettings.value("window/windowState"))
         except TypeError:
-            log.warning("Could not restore window geometry and state.")
+            log.warning(_("Could not restore window geometry and state."))
 
         self.examples_found = False
         self.ExampleBrowser = ExampleBrowser()
@@ -306,7 +315,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             self,
             statusTip=_("open-recent-file"),
         )
-        actions["open_recent"].setText("Open recent file")
+        actions["open_recent"].setText(_("Open recent file"))
 
         actions["example_browser"] = Action(
             _("example_browser"),
@@ -379,7 +388,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             statusTip=_("redo-tooltip"),
         )
 
-        actions["view_undo_stack"] = Action("View undo stack", self)
+        actions["view_undo_stack"] = Action(_("View undo stack"), self)
 
         actions["cut"] = Action(
             Icons("edit-cut"),
@@ -706,7 +715,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         # Global menu options
         self.menuBar().setNativeMenuBar(True)
 
-        open_recent = Menu("Open recent file")
+        open_recent = Menu(_("Open recent file"))
         menus["open_recent"] = open_recent
 
         act_recent_len = len(self.recent_files)
@@ -728,7 +737,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
                     action.setVisible(False)
 
         # Setup the file menu
-        file = Menu("&File")
+        file = Menu(_("&File"))
         file.addAction(actions["new"])
         file.addAction(actions["open"])
         file.addMenu(open_recent)
@@ -748,7 +757,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         menus["file"] = file
 
         # Setup the edit menu
-        edit = Menu("&Edit")
+        edit = Menu(_("&Edit"))
         edit.addAction(actions["undo"])
         edit.addAction(actions["redo"])
         edit.addAction(actions["view_undo_stack"])
@@ -763,7 +772,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         edit.addAction(actions["rotate_ccw"])
         edit.addAction(actions["rotate_cw"])
 
-        align = Menu("&Align")
+        align = Menu(_("&Align"))
         menus["align"] = align
         align.addAction(actions["vertical_align_top"])
         align.addAction(actions["vertical_align_middle"])
@@ -780,7 +789,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         edit.addAction(actions["bypass"])
         edit.addSeparator()
 
-        more = Menu("&More")
+        more = Menu(_("&More"))
         menus["more"] = more
         more.addAction(actions["create_hier"])
         more.addAction(actions["open_hier"])
@@ -792,16 +801,16 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         menus["edit"] = edit
 
         # Setup submenu
-        panels = Menu("&Panels")
+        panels = Menu(_("&Panels"))
         menus["panels"] = panels
         panels.setEnabled(False)
 
-        toolbars = Menu("&Toolbars")
+        toolbars = Menu(_("&Toolbars"))
         menus["toolbars"] = toolbars
         toolbars.setEnabled(False)
 
         # Setup the view menu
-        view = Menu("&View")
+        view = Menu(_("&View"))
         view.addMenu(panels)
         view.addMenu(toolbars)
         view.addSeparator()
@@ -814,7 +823,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         menus["view"] = view
 
         # Setup the build menu
-        build = Menu("&Build")
+        build = Menu(_("&Build"))
         build.addAction(actions["errors"])
         build.addAction(actions["generate"])
         build.addAction(actions["execute"])
@@ -822,7 +831,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         menus["build"] = build
 
         # Setup the tools menu
-        tools = Menu("&Tools")
+        tools = Menu(_("&Tools"))
         tools.addAction(actions["filter_design_tool"])
         tools.addAction(actions["module_browser"])
         tools.addSeparator()
@@ -831,7 +840,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         menus["tools"] = tools
 
         # Setup the help menu
-        help = Menu("&Help")
+        help = Menu(_("&Help"))
         help.addAction(actions["help"])
         help.addAction(actions["types"])
         help.addAction(actions["keys"])
@@ -845,7 +854,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         log.debug("Creating toolbars")
 
         # Main toolbar
-        file = Toolbar("File")
+        file = Toolbar(_("File"))
         file.setObjectName("_FileTb")
         file.addAction(actions["new"])
         file.addAction(actions["open"])
@@ -854,7 +863,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         toolbars["file"] = file
 
         # Edit toolbar
-        edit = Toolbar("Edit")
+        edit = Toolbar(_("Edit"))
         edit.setObjectName("_EditTb")
         edit.addAction(actions["undo"])
         edit.addAction(actions["redo"])
@@ -866,7 +875,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         toolbars["edit"] = edit
 
         # Run Toolbar
-        run = Toolbar("Run")
+        run = Toolbar(_("Run"))
         run.setObjectName("_RunTb")
         run.addAction(actions["errors"])
         run.addAction(actions["generate"])
@@ -875,7 +884,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         toolbars["run"] = run
 
         # Misc Toolbar
-        misc = Toolbar("Misc")
+        misc = Toolbar(_("Misc"))
         misc.setObjectName("_MiscTb")
         misc.addAction(actions["reload"])
         toolbars["misc"] = misc
@@ -894,7 +903,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             self,
             self.actions["open"].statusTip(),
             dir=dirname,
-            filter="Flow Graph Files (*.grc);;All files (*.*)",
+            filter=_("Flow Graph Files (*.grc);;All files (*.*)"),
         )
         return filename
 
@@ -903,7 +912,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         filename, filtr = Save(
             self,
             self.actions["save"].statusTip(),
-            filter="Flow Graph Files (*.grc);;All files (*.*)",
+            filter=_("Flow Graph Files (*.grc);;All files (*.*)"),
         )
         return filename
 
@@ -972,7 +981,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         fg_view.scene().saved = False
         self.connect_fg_signals(fg_view.scene())
         log.debug("Adding flowgraph view")
-        self.tabWidget.addTab(fg_view, "Untitled")
+        self.tabWidget.addTab(fg_view, _("Untitled"))
         self.tabWidget.setCurrentIndex(self.tabWidget.count() - 1)
         self.tabWidget.tabBar().setTabTextColor(self.tabWidget.currentIndex(), Qt.red)
 
@@ -985,7 +994,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             open_fgs = self.get_open_flowgraphs()
             if filename not in open_fgs:
                 self.add_recent_file(filename)
-                log.info("Opening flowgraph ({0})".format(filename))
+                log.info(_("Opening flowgraph ({0})").format(filename))
                 new_flowgraph = FlowgraphView(self, self.platform)
                 initial_state = self.platform.parse_flow_graph(filename)
                 self.tabWidget.addTab(new_flowgraph, os.path.basename(filename))
@@ -1024,14 +1033,14 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
                 self.currentFlowgraph.grc_file_path = filename
                 self.add_recent_file(filename)
             except IOError:
-                log.error("Save failed")
+                log.error(_("Save failed"))
                 return
 
-            log.info(f"Saved {filename}")
+            log.info(_("Saved {filename}").format(filename=filename))
             self.tabWidget.tabBar().setTabTextColor(self.tabWidget.currentIndex(), self.palette().color(self.palette().WindowText))
             self.currentFlowgraphScene.set_saved(True)
         else:
-            log.debug("Flowgraph does not have a filename")
+            log.debug(_("Flowgraph does not have a filename"))
             self.save_as_triggered()
         self.updateActions()
 
@@ -1039,7 +1048,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         log.debug("Save As")
         file_dialog = QtWidgets.QFileDialog()
         file_dialog.setWindowTitle(self.actions["save"].statusTip())
-        file_dialog.setNameFilter('Flow Graph Files (*.grc)')
+        file_dialog.setNameFilter(_('Flow Graph Files (*.grc)'))
         file_dialog.setDefaultSuffix('grc')
         file_dialog.setAcceptMode(QtWidgets.QFileDialog.AcceptSave)
         if self.currentFlowgraphScene.filename:
@@ -1056,10 +1065,10 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             try:
                 self.platform.save_flow_graph(filename, self.currentFlowgraph)
             except IOError:
-                log.error("Save (as) failed")
+                log.error(_("Save (as) failed"))
                 return
 
-            log.info(f"Saved (as) {filename}")
+            log.info(_("Saved (as) {filename}").format(filename=filename))
             self.tabWidget.tabBar().setTabTextColor(self.tabWidget.currentIndex(), self.palette().color(self.palette().WindowText))
             self.currentFlowgraphScene.set_saved(True)
             self.tabWidget.setTabText(self.tabWidget.currentIndex(), os.path.basename(filename))
@@ -1072,7 +1081,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         log.debug("Save Copy")
         file_dialog = QtWidgets.QFileDialog()
         file_dialog.setWindowTitle(self.actions["save"].statusTip())
-        file_dialog.setNameFilter('Flow Graph Files (*.grc)')
+        file_dialog.setNameFilter(_('Flow Graph Files (*.grc)'))
         file_dialog.setDefaultSuffix('grc')
         file_dialog.setAcceptMode(QtWidgets.QFileDialog.AcceptSave)
 
@@ -1084,9 +1093,9 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             try:
                 self.platform.save_flow_graph(filename, self.currentFlowgraph)
             except IOError:
-                log.error("Save (copy) failed")
+                log.error(_("Save (copy) failed"))
 
-            log.info(f"Saved (copy) {filename}")
+            log.info(_("Saved (copy) {filename}").format(filename=filename))
         else:
             log.debug("Cancelled Save Copy action")
 
@@ -1126,23 +1135,25 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         else:
             message = None
             if file_path:
-                message = f"Save changes to {os.path.basename(file_path)} before closing? Your changes will be lost otherwise."
+                message = _("Save changes to {} before closing? Your changes will be lost otherwise.").format(os.path.basename(file_path))
             else:
-                message = "This flowgraph has not been saved"  # TODO: Revise text
+                message = _("This flowgraph has not been saved")
 
-            response = QtWidgets.QMessageBox.question(
-                None,
-                "Save flowgraph?",
-                message,
-                QtWidgets.QMessageBox.Discard |
-                QtWidgets.QMessageBox.Cancel |
-                QtWidgets.QMessageBox.Save,
-            )
+            msg_box = QtWidgets.QMessageBox()
+            msg_box.setIcon(QtWidgets.QMessageBox.Question)
+            msg_box.setWindowTitle(_("Save flowgraph?"))
+            msg_box.setText(message)
+            discard_btn = msg_box.addButton(_("Discard"), QtWidgets.QMessageBox.DestructiveRole)
+            cancel_btn = msg_box.addButton(_("Cancel"), QtWidgets.QMessageBox.RejectRole)
+            save_btn = msg_box.addButton(_("Save"), QtWidgets.QMessageBox.AcceptRole)
+            msg_box.setDefaultButton(save_btn)
+            msg_box.exec_()
+            clicked = msg_box.clickedButton()
 
-            if response == QtWidgets.QMessageBox.Discard:
+            if clicked == discard_btn:
                 file_path = self.currentFlowgraphScene.filename
                 self.tabWidget.removeTab(tab_index)
-            elif response == QtWidgets.QMessageBox.Save:
+            elif clicked == save_btn:
                 self.save_triggered()
                 if self.currentFlowgraphScene.saved:
                     file_path = self.currentFlowgraphScene.filename
@@ -1177,13 +1188,13 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         if self.currentFlowgraphScene.filename:
             filename = self.currentFlowgraphScene.filename.split('.')[0] + '.pdf'
         else:
-            filename = 'Untitled.pdf'
+            filename = _("Untitled") + ".pdf"
         Save = QtWidgets.QFileDialog.getSaveFileName
         file_path, filtr = Save(
             self,
             self.actions["screen_capture"].statusTip(),
             filename,
-            filter="PDF files (*.pdf);;PNG files (*.png);;SVG files (*.svg)",
+            filter=_("PDF files (*.pdf);;PNG files (*.png);;SVG files (*.svg)"),
         )
         if file_path is not None:
             try:
@@ -1191,7 +1202,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
                     self.currentView, file_path, background_transparent
                 )
             except ValueError:
-                log.error("Failed to generate screenshot")
+                log.error(_("Failed to generate screenshot"))
 
     def undo_triggered(self):
         log.debug("undo")
@@ -1207,7 +1218,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
     def view_undo_stack_triggered(self):
         log.debug("view_undo_stack")
         self.undoView = QtWidgets.QUndoView(self.currentFlowgraphScene.undoStack)
-        self.undoView.setWindowTitle("Undo stack")
+        self.undoView.setWindowTitle(_("Undo stack"))
         self.undoView.show()
 
     def cut_triggered(self):
@@ -1315,22 +1326,21 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
 
     def get_involved_triggered(self):
         log.debug("get involved")
-        ad = QtWidgets.QMessageBox()
-        ad.setWindowTitle("Get Involved Instructions")
-        ad.setText(
+        _info_box(
+            self,
+            "参与社区",
             """\
-            <b>Welcome to the GNU Radio Community!</b><br/><br/>
-            For more details on contributing to GNU Radio and getting engaged with our great community visit <a href="https://wiki.gnuradio.org/index.php/HowToGetInvolved">here</a>.<br/><br/>
-            You can also join our <a href="https://chat.gnuradio.org/">Matrix chat server</a>, IRC Channel (#gnuradio) or contact through our <a href="https://lists.gnu.org/mailman/listinfo/discuss-gnuradio">mailing list (discuss-gnuradio)</a>.
-        """
+            <b>欢迎加入 GNU Radio 社区！</b><br/><br/>
+            关于参与 GNU Radio 开发及加入社区的更多信息，请访问<a href="https://wiki.gnuradio.org/index.php/HowToGetInvolved">此处</a>。<br/><br/>
+            您也可以加入我们的 <a href="https://chat.gnuradio.org/">Matrix 聊天服务器</a>、IRC 频道（#gnuradio），或通过<a href="https://lists.gnu.org/mailman/listinfo/discuss-gnuradio">邮件列表（discuss-gnuradio）</a>联系我们。
+        """,
         )
-        ad.exec()
 
     def about_triggered(self):
         log.debug("about")
         config = self.platform.config
         py_version = sys.version.split()[0]
-        QtWidgets.QMessageBox.about(
+        _info_box(
             self,
             "关于 GNU Radio 中文便携版（BA4VIL）",
             f"GNU Radio {config.version} (Python {py_version})\n\n"
@@ -1340,12 +1350,16 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
 
     def about_qt_triggered(self):
         log.debug("about_qt")
-        QtWidgets.QApplication.instance().aboutQt()
+        _info_box(
+            self,
+            _("About Qt"),
+            _("This program uses Qt version {}.").format(QtCore.qVersion()),
+        )
 
     def properties_triggered(self):
         log.debug("properties")
         if len(self.currentFlowgraphScene.selected_blocks()) != 1:
-            log.warn("Opening Properties even though selected_blocks() != 1 ")
+            log.warn(_("Opening Properties even though selected_blocks() != 1 "))
         self.currentFlowgraphScene.selected_blocks()[0].open_properties()
 
     def enable_triggered(self):
@@ -1406,7 +1420,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         if not self.currentFlowgraphScene.saved:
             self.save_triggered()
         if not self.currentFlowgraphScene.saved:  # The line above was cancelled
-            log.error("Cannot generate a flowgraph without saving first")
+            log.error(_("Cannot generate a flowgraph without saving first"))
             return
 
         filename = self.currentFlowgraphScene.filename
@@ -1546,7 +1560,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
 
     def rebuild_tab(self, idx):
         fgscene = self.tabWidget.widget(idx).scene()
-        log.info("Rebuilding flowgraph ({0})".format(fgscene.filename))
+        log.info(_("Rebuilding flowgraph ({0})").format(fgscene.filename))
         data = fgscene.core.export_data()
         fgblocks = fgscene.core.blocks
         for block in fgblocks:
@@ -1573,26 +1587,17 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
     def show_help(parent):
         """Display basic usage tips."""
         message = """\
-            <b>Usage Tips</b>
-            \n\
-            <u>Add block</u>: drag and drop or double click a block in the block
-        selection window.
-            <u>Rotate block</u>: Select a block, press left/right on the keyboard.
-            <u>Change type</u>: Select a block, press up/down on the keyboard.
-            <u>Edit parameters</u>: double click on a block in the flow graph.
-            <u>Make connection</u>: click on the source port of one block, then
-        click on the sink port of another block.
-            <u>Remove connection</u>: select the connection and press delete, or
-        drag the connection.
-            \n\
-            *Press Ctrl+K or see menu for Keyboard - Shortcuts
-            \
-        """
-
-        ad = QtWidgets.QMessageBox()
-        ad.setWindowTitle("Help")
-        ad.setText(message)
-        ad.exec()
+<b>使用提示</b><br>
+<u>添加模块</u>：从模块库拖放或双击模块。<br>
+<u>旋转模块</u>：选中模块后按键盘左/右方向键。<br>
+<u>切换类型</u>：选中模块后按键盘上/下方向键。<br>
+<u>编辑参数</u>：双击流程图中的模块。<br>
+<u>建立连接</u>：先点击一个模块的输出端口，再点击另一个模块的输入端口。<br>
+<u>删除连接</u>：选中连接后按 Delete 键，或拖动连接。<br>
+<br>
+*按 Ctrl+K 或查看菜单「帮助 → 快捷键」
+"""
+        _info_box(parent, "帮助", message)
 
     def types_triggered(self):
         log.debug("types")
@@ -1609,52 +1614,41 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             for name, color in colors
         )
         message += "</tbody></table>"
-        ad = QtWidgets.QMessageBox()
-        ad.setWindowTitle("Stream Types")
-        ad.setText(message)
-        ad.exec()
+        _info_box(self, "流数据类型", message)
 
     def keys_triggered(self):
         log.debug("keys")
 
         message = """\
-            <b>Keyboard Shortcuts</b>
-            <br><br>
-            <u>Ctrl+N</u>: Create a new flowgraph.<br>
-            <u>Ctrl+O</u>: Open an existing flowgraph.<br>
-            <u>Ctrl+S</u>: Save the current flowgraph or save as for new.<br>
-            <u>Ctrl+W</u>: Close the current flowgraph.<br>
-            <u>Ctrl+Z</u>: Undo a change to the flowgraph.<br>
-            <u>Ctrl+Y</u>: Redo a change to the flowgraph.<br>
-            <u>Ctrl+A</u>: Selects all blocks and connections.<br>
-            <u>Ctrl+P</u>: Screen Capture of the Flowgraph.<br>
-            <u>Ctrl+Shift+P</u>: Save the console output to file.<br>
-            <u>Ctrl+L</u>: Clear the console.<br>
-            <u>Ctrl+E</u>: Show variable editor.<br>
-            <u>Ctrl+F</u>: Search for a block by name.<br>
-            <u>Ctrl+Q</u>: Quit.<br>
-            <u>F1</u>    : Help menu.<br>
-            <u>F5</u>    : Generate the Flowgraph.<br>
-            <u>F6</u>    : Execute the Flowgraph.<br>
-            <u>F7</u>    : Kill the Flowgraph.<br>
-            <u>Ctrl+Shift+S</u>: Save as the current flowgraph.<br>
-            <u>Ctrl+Shift+D</u>: Create a duplicate of current flow graph.<br>
-
-            <u>Ctrl+X/C/V</u>: Edit-cut/copy/paste.<br>
-            <u>Ctrl+D/B/R</u>: Toggle visibility of disabled blocks or
-                    connections/block tree widget/console.<br>
-            <u>Shift+T/M/B/L/C/R</u>: Vertical Align Top/Middle/Bottom and
-                    Horizontal Align Left/Center/Right respectively of the
-                    selected block.<br>
-            <u>Ctrl+0</u>: Reset the zoom level<br>
-            <u>Ctrl++/-</u>: Zoom in and out<br>
-            \
-            """
-
-        ad = QtWidgets.QMessageBox()
-        ad.setWindowTitle("Keyboard shortcuts")
-        ad.setText(message)
-        ad.exec()
+<b>键盘快捷键</b>
+<br><br>
+<u>Ctrl+N</u>：新建流程图。<br>
+<u>Ctrl+O</u>：打开已有流程图。<br>
+<u>Ctrl+S</u>：保存当前流程图（新文件则另存为）。<br>
+<u>Ctrl+W</u>：关闭当前流程图。<br>
+<u>Ctrl+Z</u>：撤销对流程图的修改。<br>
+<u>Ctrl+Y</u>：重做对流程图的修改。<br>
+<u>Ctrl+A</u>：选中所有模块和连接。<br>
+<u>Ctrl+P</u>：截取流程图画面。<br>
+<u>Ctrl+Shift+P</u>：将控制台输出保存到文件。<br>
+<u>Ctrl+L</u>：清空控制台。<br>
+<u>Ctrl+E</u>：显示变量编辑器。<br>
+<u>Ctrl+F</u>：按名称查找模块。<br>
+<u>Ctrl+Q</u>：退出。<br>
+<u>F1</u>：帮助菜单。<br>
+<u>F5</u>：生成流程图代码。<br>
+<u>F6</u>：运行流程图。<br>
+<u>F7</u>：终止流程图。<br>
+<u>Ctrl+Shift+S</u>：将当前流程图另存为。<br>
+<u>Ctrl+Shift+D</u>：创建当前流程图的副本。<br>
+<br>
+<u>Ctrl+X/C/V</u>：剪切/复制/粘贴。<br>
+<u>Ctrl+D/B/R</u>：切换显示被禁用的模块或连接/模块树窗口/控制台。<br>
+<u>Shift+T/M/B/L/C/R</u>：将所选模块顶端/垂直居中/底端对齐，左对齐/水平居中/右对齐。<br>
+<u>Ctrl+0</u>：重置缩放比例。<br>
+<u>Ctrl++/-</u>：放大/缩小。<br>
+"""
+        _info_box(self, "键盘快捷键", message)
 
     def preferences_triggered(self):
         log.debug("preferences")
@@ -1674,16 +1668,16 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             ex_dialog = ExampleBrowserDialog(self.ExampleBrowser)
             if len(ex_dialog.browser.examples_dict) == 0:
                 ad = QtWidgets.QMessageBox()
-                ad.setWindowTitle("GRC: No examples found")
-                ad.setText("GRC did not find any examples. Please ensure that the example path in grc.conf is correct.")
+                ad.setWindowTitle(_("GRC: No examples found"))
+                ad.setText(_("GRC did not find any examples. Please ensure that the example path in grc.conf is correct."))
                 ad.exec()
                 return
 
             if isinstance(key_filter, str):
                 if not ex_dialog.browser.filter_(key_filter):
                     ad = QtWidgets.QMessageBox()
-                    ad.setWindowTitle("GRC: No examples")
-                    ad.setText("There are no examples for this block.")
+                    ad.setWindowTitle(_("GRC: No examples"))
+                    ad.setText(_("There are no examples for this block."))
                     ad.exec()
                     return
             else:
@@ -1692,8 +1686,8 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
             ex_dialog.exec_()
         else:
             ad = QtWidgets.QMessageBox()
-            ad.setWindowTitle("GRC still indexing examples")
-            ad.setText("GRC is still indexing examples, please try again shortly.")
+            ad.setWindowTitle(_("GRC still indexing examples"))
+            ad.setText(_("GRC is still indexing examples, please try again shortly."))
             ad.exec()
 
     def exit_triggered(self):
@@ -1758,12 +1752,12 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         )
 
     def start_profiler_triggered(self):
-        log.info("Starting profiler")
+        log.info(_("Starting profiler"))
         self.profiler.enable()
 
     def stop_profiler_triggered(self):
         self.profiler.disable()
-        log.info("Stopping profiler")
+        log.info(_("Stopping profiler"))
         stats = pstats.Stats(self.profiler)
         stats.dump_stats('stats.prof')
 

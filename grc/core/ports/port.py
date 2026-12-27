@@ -103,23 +103,23 @@ class Port(Element):
         num_connections = len(list(self.connections(enabled=True)))
         need_connection = not self.optional and not self.hidden
         if need_connection and num_connections == 0:
-            self.add_error_message('Port is not connected.')
+            self.add_error_message('端口未连接。')
 
         if self.dtype not in Constants.TYPE_TO_SIZEOF.keys():
             self.add_error_message(
-                'Type "{}" is not a possible type.'.format(self.dtype))
+                '类型 "{}" 不是有效的类型。'.format(self.dtype))
 
         try:
             domain = platform.domains[self.domain]
             if self.is_sink and not domain.multi_in and num_connections > 1:
-                self.add_error_message('Domain "{}" can have only one upstream block'
+                self.add_error_message('域 "{}" 只能有一个上游模块'
                                        ''.format(self.domain))
             if self.is_source and not domain.multi_out and num_connections > 1:
-                self.add_error_message('Domain "{}" can have only one downstream block'
+                self.add_error_message('域 "{}" 只能有一个下游模块'
                                        ''.format(self.domain))
         except KeyError:
             self.add_error_message(
-                'Domain key "{}" is not registered.'.format(self.domain))
+                '域键 "{}" 未注册。'.format(self.domain))
 
     def rewrite(self):
         del self.vlen

@@ -17,7 +17,7 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string>对话框</string>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout_2">
    <item>
@@ -83,7 +83,7 @@
           </font>
          </property>
          <property name="text">
-          <string>Brief</string>
+          <string>简介</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
@@ -122,14 +122,14 @@
            <item>
             <widget class="QLabel" name="version_label">
              <property name="text">
-              <string>Version</string>
+              <string>版本</string>
              </property>
             </widget>
            </item>
            <item>
             <widget class="QLabel" name="tags_label">
              <property name="text">
-              <string>Tags</string>
+              <string>标签</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -142,7 +142,7 @@
            <item>
             <widget class="QLabel" name="author_label">
              <property name="text">
-              <string>Author(s)</string>
+              <string>作者</string>
              </property>
              <property name="textFormat">
               <enum>Qt::MarkdownText</enum>
@@ -158,7 +158,7 @@
            <item>
             <widget class="QLabel" name="dep_label">
              <property name="text">
-              <string>Dependencies</string>
+              <string>依赖项</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -171,7 +171,7 @@
            <item>
             <widget class="QLabel" name="repo_label">
              <property name="text">
-              <string>Repository</string>
+              <string>仓库</string>
              </property>
              <property name="textFormat">
               <enum>Qt::MarkdownText</enum>
@@ -190,7 +190,7 @@
            <item>
             <widget class="QLabel" name="copyright_label">
              <property name="text">
-              <string>Copyright Owner</string>
+              <string>版权所有者</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -203,7 +203,7 @@
            <item>
             <widget class="QLabel" name="supp_ver_label">
              <property name="text">
-              <string>Supported GNU Radio Versions</string>
+              <string>支持的 GNU Radio 版本</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -216,7 +216,7 @@
            <item>
             <widget class="QLabel" name="license_label">
              <property name="text">
-              <string>License</string>
+              <string>许可证</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -229,7 +229,7 @@
            <item>
             <widget class="QLabel" name="website_label">
              <property name="text">
-              <string>Website</string>
+              <string>网站</string>
              </property>
              <property name="textFormat">
               <enum>Qt::MarkdownText</enum>

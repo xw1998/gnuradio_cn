@@ -47,7 +47,7 @@ GNU Radio 3.10.12 中文便携版/
 - 参数 `label`：52 处词义型标签补译（43 文件）；纯数学符号保留或加中文注。
 - 断言提示（asserts）：qtgui_freq_sink_x / qtgui_sink_x / qtgui_waterfall_sink_x 已译。
 - 示例 `.grc`：230 个示例中 422 个文件、570 行 options 的 title/description/category 已译（作者/版权/`[GRC Hier Blocks]` 保留；4 条多行截断描述与专有名称保留原文）。
-- GRC 界面菜单/工具栏/对话框：102 条 gettext 译文（`zh_CN/LC_MESSAGES/grc.mo`）。
+- GRC Qt 界面全中文：菜单/工具栏/状态栏/右键菜单、模块库与搜索框（分类/块标题/参数标签/文档）、流程图标签与撤销栈、变量编辑器（导入/变量/表头）、示例浏览器、树外（OOT）模块浏览器、Wiki 标签页；**首选项对话框**（`available_preferences.yml` 的类别/条目/提示/枚举选项与运行时标签页、保存/取消按钮）；**模块属性对话框**（参数分组标签页 常规/高级/字段/配置/射频选项/前端校正/触发/滤波器/可选/发射 1/发射 2，参数类型标注如 [复浮点]/[整数]/[枚举]，确定/取消/在编辑器中打开/选择编辑器，数据文件选择框）；**控制台/日志输出框**（窗口标题、菜单、日志级别短名 调/信/警/错/严 与长名 调试/信息/警告/错误/严重）；错误与警告对话框及表头；「关于」「参与社区」「帮助」「类型」「快捷键」信息框；保存提示框（保存/放弃/取消）；数据类型显示名（复浮点 32 位、整数 8 位、比特、异步消息等）；core 层的校验错误消息（端口连接、类型、表达式求值、参数校验等）。翻译实现：仓库新增完整 `zh_CN/LC_MESSAGES/grc.po` + `grc.mo`（155 条目、154 个 `_()` 消息，全部有中文译文），Qt 标准按钮与多行/日志/错误文本直接写中文；已核对源码中 154 个 `_()` key 全部命中词表。
 - 作者呼号 `BA4VIL` 展示：GRC Qt 窗口标题（`…（GRC 中文版 · BA4VIL）`）、「关于」对话框（标题与正文）、启动欢迎横幅；GTK 窗口标题与「关于」对话框；启动器 `title` 与 exe 图标/版本资源；`tools/Python 交互环境.cmd` 欢迎行；`grctl info` / `--version` / `--help`；MCP `initialize` 的 `instructions` 与 `serverInfo`；包内 `使用说明.txt`、`README`、`docs/`、`skill/`。
 - 校验：577+ 个 `.block.yml` 与 460 个 `.grc` 全部 `yaml.safe_load` 通过；GRC 自身 `Platform.build_library()`（含 jsonschema 校验）`BLOCKS 582 / ERR_MSGS 0`。
 
@@ -75,7 +75,7 @@ GNU Radio 3.10.12 中文便携版/
 | 原生 UTF-8 路径改造后复测（中文+空格路径副本，无任何联接） | `import gnuradio` / `gr.version()==3.10.12.0`；`blocks.file_source`/`file_sink` 中文文件名读写一致；GRC Qt 离屏 30 s 存活；`grctl.cmd info` 返回原生中文 `blocks_dir`（不经过 `%PUBLIC%`） |
 | 解压即用入口（新 zip 解压到中文+空格路径，`tests/test_extract_ready.py`） | `grctl.cmd` 全流程（info / blocks list 中文关键词 / show / graph new+add+connect+validate+generate / run start --tap / wait / tap / log / status / 未知 key 提示）；包根 `GNU Radio 中文便携版.exe` 双击直接打开 GRC Qt（真窗口标题含 `BA4VIL`，另测离屏）；`tools/Python 交互环境.cmd` 拖入 `.py` 与交互 REPL；`tools/启动 GRC (GTK).cmd` 离屏存活；`skill/gnuradio-portable/` 与 `docs/portable/` 在包根存在；全程不创建任何联接或 `target.txt` |
 | 旧版 ASCII 联接遗留 | 不再创建、不再使用；`%PUBLIC%\GNU_Radio_3.10.12_Portable` 若由旧包创建过可手动删除（不占数据） |
-| GRC Qt 真实窗口 | 正常 GUI 启动 30 s 存活且出现窗口标题「GNU Radio 流程图编辑器（GRC 中文版 · BA4VIL）」 |
+| GRC Qt 真实窗口 | 正常 GUI 启动 30 s 存活且出现窗口标题「GNU Radio 流程图编辑器（GRC 中文版） · BA4VIL」；PrintWindow 截图核对主窗口菜单/工具栏/模块库/搜索框/控制台/变量编辑器/标签页均为中文，控制台输出为中文日志；运行时导出首选项对话框全部 46 条文本均为中文 |
 | 双击即用（包根 exe） | 模拟双击 `GNU Radio 中文便携版.exe`（中文+空格路径）：无控制台窗口，3–30 s 内出现中文 GRC Qt 窗口（标题含 `BA4VIL`），进程存活；环境与 `setenv.cmd` 一致；失败弹框带日志 |
 | 作者呼号展示（BA4VIL） | `grctl info`/`--version` 含 `author`/`callsign`=`BA4VIL`；`--help` 含作者行；MCP `initialize` 的 `serverInfo` 含 `author`/`callsign`、`instructions` 含作者；GRC Qt 离屏欢迎横幅与窗口标题含 `BA4VIL`；GTK `show_about` 设置作者注释；启动器 `title` 与 exe 版本资源、`tools/Python 交互环境.cmd` 欢迎行、`使用说明.txt` 含 `BA4VIL` |
 | `grctl` A1–A10 | 37 PASS / 0 FAIL（最终改动后在 stage 复跑）；解压路径复测见上 |

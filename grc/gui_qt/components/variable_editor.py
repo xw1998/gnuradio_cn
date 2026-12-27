@@ -38,7 +38,7 @@ class VariableEditor(QDockWidget, base.Component):
         self.qsettings = self.app.qsettings
 
         self.setObjectName('variable_editor')
-        self.setWindowTitle('Variable Editor')
+        self.setWindowTitle('变量编辑器')
 
         self.right_click_menu = VariableEditorContextMenu(self)
         self.scene = None
@@ -47,7 +47,7 @@ class VariableEditor(QDockWidget, base.Component):
         self._tree = QTreeWidget()
         self._model = self._tree.model()
         self._tree.setObjectName('variable_editor::tree_widget')
-        self._tree.setHeaderLabels(["ID", "Value", ""])
+        self._tree.setHeaderLabels(["ID", "值", ""])
         self.setWidget(self._tree)
         self.currently_rebuilding = True
         self._model.dataChanged.connect(self.handle_change)
@@ -58,12 +58,12 @@ class VariableEditor(QDockWidget, base.Component):
         self._tree.itemClicked.connect(self.handle_click)
 
         imports = QTreeWidgetItem(self._tree)
-        imports.setText(0, "Imports")
+        imports.setText(0, "导入")
         imports.setData(2, Qt.UserRole, self.import_add)
         imports.setIcon(2, QtGui.QIcon.fromTheme("list-add"))
 
         variables = QTreeWidgetItem(self._tree)
-        variables.setText(0, "Variables")
+        variables.setText(0, "变量")
         variables.setData(2, Qt.UserRole, self.var_add)
         variables.setIcon(2, QtGui.QIcon.fromTheme("list-add"))
         self._tree.expandAll()
@@ -112,7 +112,7 @@ class VariableEditor(QDockWidget, base.Component):
         action = item.data(2, Qt.UserRole)
 
         if action is None:
-            log.warn("Item %s does not contain any actions!!", item)
+            log.warn("列表项 %s 不包含任何操作！", item)
 
         self.handle_action(action)
 
@@ -150,7 +150,7 @@ class VariableEditor(QDockWidget, base.Component):
         self.currently_rebuilding = True
         self._tree.clear()
         imports = QTreeWidgetItem(self._tree, 2)
-        imports.setText(0, "Imports")
+        imports.setText(0, "导入")
         imports.setForeground(0, self._tree.palette().color(self.palette().WindowText))
         imports.setIcon(2, QtGui.QIcon.fromTheme("list-add"))
         imports.setData(2, Qt.UserRole, self.import_add)
@@ -172,7 +172,7 @@ class VariableEditor(QDockWidget, base.Component):
                 import_.setForeground(1, self._tree.palette().color(self.palette().Disabled, self.palette().WindowText))
 
         variables = QTreeWidgetItem(self._tree, 2)
-        variables.setText(0, "Variables")
+        variables.setText(0, "变量")
         variables.setForeground(0, self._tree.palette().color(self.palette().WindowText))
         variables.setIcon(2, QtGui.QIcon.fromTheme("list-add"))
         variables.setData(2, Qt.UserRole, self.var_add)
@@ -199,12 +199,12 @@ class VariableEditor(QDockWidget, base.Component):
                         variable_.setForeground(0, self._tree.palette().color(self.palette().WindowText))
                         variable_.setForeground(1, self._tree.palette().color(self.palette().WindowText))
                     except Exception:
-                        log.exception(f'Failed to evaluate variable block {block.name}', exc_info=True)
-                        variable_.setText(1, '<Open Properties>')
+                        log.exception(f'无法求值变量模块 {block.name}，请打开其属性检查', exc_info=True)
+                        variable_.setText(1, '<请打开属性>')
                         variable_.setForeground(0, self._tree.palette().color(self.palette().Disabled, self.palette().WindowText))
                         variable_.setForeground(1, self._tree.palette().color(self.palette().Disabled, self.palette().WindowText))
                 else:
-                    variable_.setText(1, '<Open Properties>')
+                    variable_.setText(1, '<请打开属性>')
                     variable_.setForeground(0, self._tree.palette().color(self.palette().Disabled, self.palette().WindowText))
                     variable_.setForeground(1, self._tree.palette().color(self.palette().Disabled, self.palette().WindowText))
             variable_.setIcon(2, QtGui.QIcon.fromTheme("list-remove"))

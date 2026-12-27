@@ -43,7 +43,7 @@ def _sources_from_virtual_source_port(source_port, _traversed=None):
     """
     _traversed = set(_traversed or [])  # a new set!
     if source_port in _traversed:
-        raise LoopError('Loop found when resolving port type')
+        raise LoopError('解析端口类型时发现循环引用')
     _traversed.add(source_port)
 
     block = source_port.parent_block
@@ -96,7 +96,7 @@ def _sinks_from_virtual_sink_port(sink_port, _traversed=None):
     """
     _traversed = set(_traversed or [])  # a new set!
     if sink_port in _traversed:
-        raise LoopError('Loop found when resolving port type')
+        raise LoopError('解析端口类型时发现循环引用')
     _traversed.add(sink_port)
 
     block = sink_port.parent_block

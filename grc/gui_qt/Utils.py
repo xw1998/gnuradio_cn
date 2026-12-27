@@ -100,7 +100,7 @@ def make_screenshot(fg_view, file_path, transparent_bg=False):
         try:
             from qtpy import QtSvg
         except ImportError:
-            log.error("Missing (Python-)QtSvg! Please install it or export as PNG instead.")
+            log.error("缺少 (Python-)QtSvg 模块，请安装它，或改为导出 PNG。")
             return
 
         generator = QtSvg.QSvgGenerator()

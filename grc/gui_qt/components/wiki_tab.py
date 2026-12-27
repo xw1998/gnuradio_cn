@@ -36,14 +36,14 @@ class WikiTab(QtWidgets.QDockWidget, base.Component):
         self.qsettings = self.app.qsettings
 
         self.setObjectName('wiki_tab')
-        self.setWindowTitle('Wiki')
+        self.setWindowTitle('Wiki 文档')
 
         self.setFloating(False)
 
         try:
             from qtpy.QtWebEngineWidgets import QWebEngineView
         except ImportError:
-            log.error("PyQt QWebEngine missing!")
+            log.error("缺少 PyQt QWebEngine，Wiki 文档面板不可用！")
             self.hide()
             return
 

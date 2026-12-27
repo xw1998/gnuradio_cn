@@ -62,7 +62,7 @@ class Application(QtWidgets.QApplication):
                 self.setStyleSheet(qdarkstyle.load_stylesheet())
                 self.theme = "dark"
             except ImportError:
-                log.warning("Did not find QDarkstyle. Dark mode disabled")
+                log.warning(_("Did not find QDarkstyle. Dark mode disabled"))
 
         # Load the main view class and initialize QMainWindow
         log.debug("ARGV - {0}".format(settings.argv))
@@ -117,16 +117,16 @@ class Application(QtWidgets.QApplication):
         welcome = (
             f"<<< Welcome to {config.name} {config.version} · 中文便携版 · BA4VIL >>>\n\n"
             f"{('PyQt ' + PYQT_VERSION) if PYQT_VERSION else ('PySide ' + PYSIDE_VERSION)}\n"
-            f"GUI preferences file: {self.qsettings.fileName()}\n"
-            f"Block paths:\n\t{paths}\n"
-            f"Using {QtGui.QIcon.themeName()} icon theme\n"
+            f"界面首选项文件：{self.qsettings.fileName()}\n"
+            f"模块路径：\n\t{paths}\n"
+            f"当前图标主题：{QtGui.QIcon.themeName()}\n"
         )
         log.info(textwrap.dedent(welcome))
 
         log.debug(f'devicePixelRatio {self.MainWindow.screen().devicePixelRatio()}')
 
         if (self.qsettings.value("appearance/theme", "dark") == "dark") and (self.theme == "light"):
-            log.warning("Could not apply dark theme. Is QDarkStyle installed?")
+            log.warning(_("Could not apply dark theme. Is QDarkStyle installed?"))
 
     # Global registration functions
     #  - Handles the majority of child controller interaciton

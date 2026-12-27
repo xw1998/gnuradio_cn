@@ -127,7 +127,7 @@ class Component(object):
                     continue
                 except:
                     # Default to the triggered handler
-                    log.warning("Could not connect <{0}.toggled> to handler <{1}>".format(key, handler))
+                    log.warning("无法将 <{0}.toggled> 连接到处理函数 <{1}>".format(key, handler))
 
             # Try and bind the 'triggered' signal to a handler.
             try:
@@ -136,12 +136,12 @@ class Component(object):
                 log.debug("<{0}.triggered> connected to handler <{1}>".format(key, handler))
             except:
                 try:
-                    log.warning("Handler not implemented for <{0}.triggered> in {1}".format(
+                    log.warning("处理函数尚未实现：<{0}.triggered>，位于 {1}".format(
                                 key, type(self).__name__))
                     actions[key].triggered.connect(getattr(self, 'notImplemented'))
                 except:
                     # This should never happen
-                    log.error("Class cannot handle <{0}.triggered>".format(key))
+                    log.error("该类无法处理 <{0}.triggered>".format(key))
 
     def notImplemented(self):
-        log.warning('Not implemented')
+        log.warning('尚未实现')

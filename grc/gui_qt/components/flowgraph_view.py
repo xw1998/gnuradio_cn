@@ -102,7 +102,7 @@ class FlowgraphView(
                 self.scene.addItem(new_block)
                 self.newElement.emit(new_block)
             except:
-                log.warning("Block '{}' was not found".format(block_key))
+                log.warning("未找到模块 '{}'".format(block_key))
 
         # This part no longer works now that we are using a Scene with GraphicsItems, but I'm sure there's still some way to do it
         # bounds = self.scene.itemsBoundingRect()

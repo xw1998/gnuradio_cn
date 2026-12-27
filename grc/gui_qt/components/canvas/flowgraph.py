@@ -79,8 +79,8 @@ class FlowgraphScene(QtWidgets.QGraphicsScene, base.Component):
             self.undoStack = QtGui.QUndoStack(self)
         else:
             self.undoStack = QtWidgets.QUndoStack(self)
-        self.undoAction = self.undoStack.createUndoAction(self, "Undo")
-        self.redoAction = self.undoStack.createRedoAction(self, "Redo")
+        self.undoAction = self.undoStack.createUndoAction(self, "撤销")
+        self.redoAction = self.undoStack.createRedoAction(self, "重做")
 
         self.filename = None
 
@@ -517,7 +517,7 @@ class FlowgraphScene(QtWidgets.QGraphicsScene, base.Component):
             editor.open_editor()
         except Exception as e:
             # Problem launching the editor. Need to select a new editor.
-            log.error('Error opening an external editor. Please select a different editor.\n')
+            log.error('打开外部编辑器失败，请重新选择一个编辑器。\n')
             # Reset the editor to force the user to select a new one.
             self.parent_platform.config.editor = ''
             self.remove_external_editor(target=target)

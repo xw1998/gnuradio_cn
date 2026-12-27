@@ -516,7 +516,7 @@ class FlowGraph(Element):
                 snk_port_id = connection_info.get('snk_port_id')
                 conn_params = connection_info.get('params', {})
             else:
-                Messages.send_error_load('Invalid connection format detected!')
+                Messages.send_error_load('检测到无效的连接格式！')
                 had_connect_errors = True
                 continue
             try:
@@ -548,7 +548,7 @@ class FlowGraph(Element):
                 # Flowgraph errors depending on disabled blocks are not displayed
                 # in the error dialog box
                 # So put a message into the Property window of the dummy block
-                block.add_error_message(f'Block id "{block.key}" not found.')
+                block.add_error_message(f'未找到模块 ID "{block.key}"。')
 
         self.rewrite()  # global rewrite
         return had_connect_errors

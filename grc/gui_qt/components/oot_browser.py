@@ -25,7 +25,7 @@ class OOTBrowser(QtWidgets.QDialog, base.Component):
         self.setMinimumSize(600, 450)
         self.setModal(True)
 
-        self.setWindowTitle("GRC OOT Modules")
+        self.setWindowTitle("GRC 树外（OOT）模块")
 
         self.left_list.currentItemChanged.connect(self.populate_right_view)
 
@@ -70,10 +70,10 @@ class OOTBrowser(QtWidgets.QDialog, base.Component):
             if key in module:
                 if not type(module.get(key)) == val:
                     log.error(
-                        f"OOT module {module.get('title')} has field {key}, but it's not the correct type. Expected {val}, got {type(module.get(key))}. Ignoring")
+                        f"OOT 模块 {module.get('title')} 的字段 {key} 类型不正确（应为 {val}，实际为 {type(module.get(key))}），已忽略该模块")
                     valid = False
             else:
-                log.error(f"OOT module {module.get('title')} is missing field {key}. Ignoring")
+                log.error(f"OOT 模块 {module.get('title')} 缺少字段 {key}，已忽略该模块")
                 valid = False
 
         return valid
@@ -82,32 +82,32 @@ class OOTBrowser(QtWidgets.QDialog, base.Component):
         module = self.left_list.currentItem().data(self.data_role)
 
         self.title_label.setText(f"{module.get('title')}")
-        self.version_label.setText(f"<b>Version:</b> {module.get('version')}")
+        self.version_label.setText(f"<b>版本：</b> {module.get('version')}")
         self.brief_label.setText(module.get("brief"))
         if module.get('website'):
-            self.website_label.setText(f"**Website:** {module.get('website')}")
+            self.website_label.setText(f"**网站：** {module.get('website')}")
         else:
-            self.website_label.setText(f'**Website:** None')
+            self.website_label.setText(f'**网站：** 无')
         if module.get("dependencies"):
-            self.dep_label.setText(f"<b>Dependencies:</b> {'; '.join(module.get('dependencies'))}")
+            self.dep_label.setText(f"<b>依赖项：</b> {'; '.join(module.get('dependencies'))}")
         else:
-            self.dep_label.setText("<b>Dependencies:</b> None")
+            self.dep_label.setText("<b>依赖项：</b> 无")
         if module.get('repo'):
-            self.repo_label.setText(f"**Repository:** {module.get('repo')}")
+            self.repo_label.setText(f"**仓库：** {module.get('repo')}")
         else:
-            self.repo_label.setText(f'**Repository:** None')
+            self.repo_label.setText(f'**仓库：** 无')
         if module.get("copyright_owner"):
-            self.copyright_label.setText(f"<b>Copyright Owner:</b> {', '.join(module.get('copyright_owner'))}")
+            self.copyright_label.setText(f"<b>版权所有者：</b> {', '.join(module.get('copyright_owner'))}")
         else:
-            self.copyright_label.setText("<b>Copyright Owner:</b> None")
+            self.copyright_label.setText("<b>版权所有者：</b> 无")
         if type(module.get('gr_supported_version')) == list:
             self.supp_ver_label.setText(
-                f"<b>Supported GNU Radio Versions:</b> {', '.join(module.get('gr_supported_version'))}")
+                f"<b>支持的 GNU Radio 版本：</b> {', '.join(module.get('gr_supported_version'))}")
         else:
-            self.supp_ver_label.setText("<b>Supported GNU Radio Versions:</b> N/A")
-            log.error(f"module {module.get('title')} has invalid manifest field gr_supported_version")
+            self.supp_ver_label.setText("<b>支持的 GNU Radio 版本：</b> 不适用")
+            log.error(f"模块 {module.get('title')} 的清单字段 gr_supported_version 无效")
 
-        self.tags_label.setText(f"<b>Tags:</b> {'; '.join(module.get('tags'))}")
-        self.license_label.setText(f"<b>License:</b> {module.get('license')}")
+        self.tags_label.setText(f"<b>标签：</b> {'; '.join(module.get('tags'))}")
+        self.license_label.setText(f"<b>许可证：</b> {module.get('license')}")
         self.desc_label.setMarkdown("\n" + module.get("description").replace("\t", ""))
-        self.author_label.setText(f"**Author(s):** {', '.join(module.get('author'))}")
+        self.author_label.setText(f"**作者：** {', '.join(module.get('author'))}")

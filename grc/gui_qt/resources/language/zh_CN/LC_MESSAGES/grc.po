@@ -1,0 +1,470 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GNU Radio Companion\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: gnuradio_win_cn\n"
+
+msgid "&Align"
+msgstr "对齐(&A)"
+
+msgid "&Build"
+msgstr "生成(&B)"
+
+msgid "&Edit"
+msgstr "编辑(&E)"
+
+msgid "&File"
+msgstr "文件(&F)"
+
+msgid "&Filter Design Tool"
+msgstr "滤波器设计工具(&F)"
+
+msgid "&Get Involved"
+msgstr "参与社区(&G)"
+
+msgid "&Help"
+msgstr "帮助(&H)"
+
+msgid "&Keys"
+msgstr "快捷键(&K)"
+
+msgid "&More"
+msgstr "更多(&M)"
+
+msgid "&OOT Module Browser"
+msgstr "树外模块浏览器(&O)"
+
+msgid "&Panels"
+msgstr "面板(&P)"
+
+msgid "&Toolbars"
+msgstr "工具栏(&T)"
+
+msgid "&Tools"
+msgstr "工具(&T)"
+
+msgid "&Types"
+msgstr "类型(&T)"
+
+msgid "&View"
+msgstr "视图(&V)"
+
+msgid "About Qt"
+msgstr "关于 Qt"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cannot generate a flowgraph without saving first"
+msgstr "请先保存流程图，再生成"
+
+msgid "Could not apply dark theme. Is QDarkStyle installed?"
+msgstr "无法应用深色主题，请确认已安装 QDarkStyle。"
+
+msgid "Could not restore window geometry and state."
+msgstr "无法恢复窗口位置和状态。"
+
+msgid "Did not find QDarkstyle. Dark mode disabled"
+msgstr "未找到 QDarkstyle，深色模式已禁用。"
+
+msgid "Discard"
+msgstr "放弃修改"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Failed to generate screenshot"
+msgstr "生成截图失败"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Flow Graph Files (*.grc)"
+msgstr "流程图文件 (*.grc)"
+
+msgid "Flow Graph Files (*.grc);;All files (*.*)"
+msgstr "流程图文件 (*.grc);;所有文件 (*.*)"
+
+msgid "Flowgraph does not have a filename"
+msgstr "当前流程图还没有文件名"
+
+msgid "GRC did not find any examples. Please ensure that the example path in grc.conf is correct."
+msgstr "GRC 没有找到任何示例，请检查 grc.conf 中的示例路径是否正确。"
+
+msgid "GRC is still indexing examples, please try again shortly."
+msgstr "GRC 仍在建立示例索引，请稍后再试。"
+
+msgid "GRC still indexing examples"
+msgstr "GRC 仍在索引示例"
+
+msgid "GRC: No examples"
+msgstr "GRC：没有示例"
+
+msgid "GRC: No examples found"
+msgstr "GRC：未找到示例"
+
+msgid "Misc"
+msgstr "其他"
+
+msgid "O&riginal size"
+msgstr "原始大小(&R)"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Open recent file"
+msgstr "最近打开的文件"
+
+msgid "Opening Properties even though selected_blocks() != 1 "
+msgstr "当前选中的模块不是 1 个，仍尝试打开属性窗口"
+
+msgid "Opening flowgraph ({0})"
+msgstr "正在打开流程图（{0}）"
+
+msgid "PDF files (*.pdf);;PNG files (*.png);;SVG files (*.svg)"
+msgstr "PDF 文件 (*.pdf);;PNG 文件 (*.png);;SVG 文件 (*.svg)"
+
+msgid "Rebuilding flowgraph ({0})"
+msgstr "正在重建流程图（{0}）"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save (as) failed"
+msgstr "另存为失败"
+
+msgid "Save (copy) failed"
+msgstr "保存副本失败"
+
+msgid "Save changes to {} before closing? Your changes will be lost otherwise."
+msgstr "关闭前是否保存对 {} 的更改？否则更改将丢失。"
+
+msgid "Save failed"
+msgstr "保存失败"
+
+msgid "Save flowgraph?"
+msgstr "是否保存流程图？"
+
+msgid "Saved (as) {filename}"
+msgstr "已另存为 {filename}"
+
+msgid "Saved (copy) {filename}"
+msgstr "已保存副本 {filename}"
+
+msgid "Saved {filename}"
+msgstr "已保存 {filename}"
+
+msgid "Select None"
+msgstr "取消全选"
+
+msgid "Start profiler"
+msgstr "开始性能分析"
+
+msgid "Starting profiler"
+msgstr "开始性能分析"
+
+msgid "Stop profiler"
+msgstr "停止性能分析"
+
+msgid "Stopping profiler"
+msgstr "停止性能分析"
+
+msgid "There are no examples for this block."
+msgstr "该模块没有可用的示例。"
+
+msgid "This flowgraph has not been saved"
+msgstr "该流程图尚未保存"
+
+msgid "This program uses Qt version {}."
+msgstr "本程序使用 Qt 版本 {}。"
+
+msgid "Undo stack"
+msgstr "撤销历史"
+
+msgid "Untitled"
+msgstr "未命名"
+
+msgid "View undo stack"
+msgstr "查看撤销历史"
+
+msgid "Zoom &in"
+msgstr "放大(&I)"
+
+msgid "Zoom &out"
+msgstr "缩小(&O)"
+
+msgid "about"
+msgstr "关于(&A)"
+
+msgid "about-qt"
+msgstr "关于 Qt(&Q)"
+
+msgid "about-tooltip"
+msgstr "显示关于窗口"
+
+msgid "auto-scroll"
+msgstr "自动滚动"
+
+msgid "block_dec_type"
+msgstr "减小模块类型"
+
+msgid "block_inc_type"
+msgstr "增大模块类型"
+
+msgid "bypass"
+msgstr "旁路"
+
+msgid "clear"
+msgstr "清空"
+
+msgid "clear-tooltip"
+msgstr "清空控制台"
+
+msgid "close"
+msgstr "关闭(&C)"
+
+msgid "close-tooltip"
+msgstr "关闭当前流程图"
+
+msgid "close_all"
+msgstr "全部关闭(&L)"
+
+msgid "close_all-tooltip"
+msgstr "关闭所有已打开的流程图"
+
+msgid "copy"
+msgstr "复制(&C)"
+
+msgid "copy-tooltip"
+msgstr "将所选内容复制到剪贴板"
+
+msgid "create_hier_block"
+msgstr "创建层级模块"
+
+msgid "cut"
+msgstr "剪切(&T)"
+
+msgid "cut-tooltip"
+msgstr "将所选内容剪切到剪贴板"
+
+msgid "delete"
+msgstr "删除(&D)"
+
+msgid "delete-tooltip"
+msgstr "删除所选模块"
+
+msgid "disable"
+msgstr "禁用"
+
+msgid "enable"
+msgstr "启用"
+
+msgid "errors"
+msgstr "错误(&E)"
+
+msgid "errors-tooltip"
+msgstr "查看当前流程图中的错误"
+
+msgid "example_browser"
+msgstr "示例(&E)..."
+
+msgid "example_browser-tooltip"
+msgstr "显示示例浏览器"
+
+msgid "exit"
+msgstr "退出(&X)"
+
+msgid "exit-tooltip"
+msgstr "退出 GNU Radio Companion"
+
+msgid "find"
+msgstr "查找模块(&F)"
+
+msgid "find-tooltip"
+msgstr "按名称（及键）搜索模块"
+
+msgid "flowgraph-properties"
+msgstr "属性"
+
+msgid "flowgraph-properties-tooltip"
+msgstr "显示流程图属性"
+
+msgid "help"
+msgstr "帮助(&H)"
+
+msgid "help-tooltip"
+msgstr "显示帮助窗口"
+
+msgid "horizontal_align_center"
+msgstr "水平居中对齐"
+
+msgid "horizontal_align_left"
+msgstr "左对齐"
+
+msgid "horizontal_align_right"
+msgstr "右对齐"
+
+msgid "new"
+msgstr "新建(&N)"
+
+msgid "new-tooltip"
+msgstr "新建流程图"
+
+msgid "open"
+msgstr "打开(&O)..."
+
+msgid "open-recent-file"
+msgstr "打开最近使用的流图文件"
+
+msgid "open-tooltip"
+msgstr "打开已有流程图"
+
+msgid "open_hier_block"
+msgstr "打开层级模块"
+
+msgid "open_recent"
+msgstr "最近打开的文件"
+
+msgid "paste"
+msgstr "粘贴(&P)"
+
+msgid "paste-tooltip"
+msgstr "将剪贴板内容粘贴到所选位置"
+
+msgid "preferences"
+msgstr "首选项(&R)..."
+
+msgid "preferences-tooltip"
+msgstr "显示 GRC 首选项"
+
+msgid "process-execute"
+msgstr "运行(&E)"
+
+msgid "process-execute-tooltip"
+msgstr "运行 Python 流程图"
+
+msgid "process-generate"
+msgstr "生成(&G)"
+
+msgid "process-generate-tooltip"
+msgstr "生成 Python 流程图代码"
+
+msgid "process-kill"
+msgstr "终止(&K)"
+
+msgid "process-kill-tooltip"
+msgstr "终止当前运行的流程图"
+
+msgid "ready-message"
+msgstr "就绪"
+
+msgid "redo"
+msgstr "重做"
+
+msgid "redo-tooltip"
+msgstr "重做上一步修改"
+
+msgid "reload"
+msgstr "重新加载"
+
+msgid "reload-tooltip"
+msgstr "重新加载当前流程图"
+
+msgid "rotate_ccw"
+msgstr "逆时针旋转"
+
+msgid "rotate_ccw-tooltip"
+msgstr "将所选模块逆时针旋转 90 度"
+
+msgid "rotate_cw"
+msgstr "顺时针旋转"
+
+msgid "rotate_cw-tooltip"
+msgstr "将所选模块顺时针旋转 90 度"
+
+msgid "save"
+msgstr "保存(&S)"
+
+msgid "save-tooltip"
+msgstr "保存当前流程图"
+
+msgid "save_as"
+msgstr "另存为(&A)..."
+
+msgid "save_as-tooltip"
+msgstr "将当前流程图另存为新文件"
+
+msgid "save_copy"
+msgstr "保存副本(&Y)"
+
+msgid "screen_capture"
+msgstr "截屏(&P)"
+
+msgid "screen_capture-tooltip"
+msgstr "截取当前流程图画面的图像"
+
+msgid "select_all"
+msgstr "全选"
+
+msgid "select_all-tooltip"
+msgstr "选择画布上的所有项目"
+
+msgid "select_none-tooltip"
+msgstr "取消选择画布上的所有项目"
+
+msgid "show-level"
+msgstr "显示消息级别"
+
+msgid "toggle_grid"
+msgstr "显示/隐藏网格"
+
+msgid "toggle_grid-tooltip"
+msgstr "切换画布网格显示"
+
+msgid "toggle_sink_bus"
+msgstr "切换汇总线"
+
+msgid "toggle_source_bus"
+msgstr "切换源总线"
+
+msgid "undo"
+msgstr "撤销"
+
+msgid "undo-tooltip"
+msgstr "撤销上一步修改"
+
+msgid "variable_editor_add_import"
+msgstr "添加导入(&I)"
+
+msgid "variable_editor_add_variable"
+msgstr "添加变量(&V)"
+
+msgid "variable_editor_delete"
+msgstr "删除(&L)"
+
+msgid "variable_editor_disable"
+msgstr "禁用(&D)"
+
+msgid "variable_editor_enable"
+msgstr "启用(&E)"
+
+msgid "variable_editor_properties"
+msgstr "属性(&P)..."
+
+msgid "vertical_align_bottom"
+msgstr "底端对齐"
+
+msgid "vertical_align_middle"
+msgstr "垂直居中对齐"
+
+msgid "vertical_align_top"
+msgstr "顶端对齐"
+
+msgid "window-title"
+msgstr "GNU Radio 流程图编辑器（GRC 中文版）"

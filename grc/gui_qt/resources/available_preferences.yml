@@ -6,123 +6,123 @@ categories:
     name: GRC
     items:
       - key: editor
-        name: Editor
-        tooltip: Choose the editor
+        name: 编辑器
+        tooltip: 选择用于打开模块脚本的外部编辑器
         dtype: str
         default: /usr/bin/gedit
       - key: xterm_executable
-        name: Terminal
-        tooltip: Choose the Terminal app
+        name: 终端
+        tooltip: 选择运行流程图时使用的终端程序
         dtype: str
         default: /usr/bin/xterm
       - key: hide_variables
-        name: Hide variables
+        name: 隐藏变量
         dtype: bool
         default: False
       - key: show_param_expr
-        name: Show parameter expressions in block
+        name: 在模块中显示参数表达式
         dtype: bool
         default: False
       - key: show_param_val
-        name: Show parameter value in block
+        name: 在模块中显示参数值
         dtype: bool
         default: False
       - key: hide_disabled_blocks
-        name: Hide disabled blocks
+        name: 隐藏已禁用的模块
         dtype: bool
         default: False
       - key: auto_hide_port_labels
-        name: Auto-hide port labels
+        name: 自动隐藏端口标签
         dtype: bool
         default: False
       - key: snap_to_grid
-        name: Snap to grid
+        name: 对齐到网格
         dtype: bool
         default: False
       - key: show_block_comments
-        name: Show block comments
+        name: 显示模块注释
         dtype: bool
         default: True
       - key: show_block_ids
-        name: Show all block IDs
+        name: 显示所有模块 ID
         dtype: bool
         default: False
       - key: generated_code_preview
-        name: Generated code preview
+        name: 生成代码预览
         dtype: bool
         default: False
       - key: show_complexity
-        name: Show flowgraph complexity
+        name: 显示流程图复杂度
         dtype: bool
         default: False
       - key: custom_block_paths
-        name: Custom block paths
+        name: 自定义模块路径
         dtype: str
         default: ""
       - key: default_grc
-        name: Default GRC version
+        name: 默认 GRC 版本
         dtype: enum
         default: grc_gtk
         options:
           - grc_gtk
           - grc_qt
         option_labels:
-          - GRC Gtk
-          - GRC Qt
+          - GRC Gtk（经典界面）
+          - GRC Qt（现代界面）
       - key: blocklibrary_expanded
-        name: Expand blocklibrary on startup
+        name: 启动时展开模块库
         dtype: bool
         default: True
       - key: console_log_level
-        name: Console log level (Requires restart)
+        name: 控制台日志级别（需要重启）
         dtype: enum
         default: info
         options:
           - info
           - debug
         option_labels:
-          - Info
-          - Debug
+          - 信息
+          - 调试
       - key: config_file_path
-        name: Config file path
+        name: 配置文件路径
         dtype: str
         default: ""
 
   - key: appearance
-    name: Appearance
+    name: 外观
     items:
       - key: theme
-        name: Theme (requires restart)
-        tooltip: Choose the theme
+        name: 主题（需要重启）
+        tooltip: 选择界面主题（浅色或深色）
         dtype: enum
         default: dark
         options:
           - light
           - dark
         option_labels:
-          - Light
-          - Dark
+          - 浅色
+          - 深色
       - key: connection_style
-        name: Connection style
+        name: 连线样式
         dtype: enum
         default: CURVED
         options:
           - CURVED
           - ANGLED
         option_labels:
-          - Curved
-          - Angular
+          - 曲线
+          - 折线
       - key: line_width_factor
-        name: Line width factor (relative to 1)
+        name: 线宽系数（相对于 1）
         dtype: float
         default: 1.0
       - key: qt_scale_factor
-        name: Qt scale factor (experimental, requires restart)
-        tooltip: Scaling factor of Qt GUI elements. Note that the effective device pixel ratio will be a product of this value and the native device pixel ratio.
+        name: Qt 缩放系数（实验性，需要重启）
+        tooltip: Qt 界面元素的缩放系数。实际设备像素比等于该值与系统原生设备像素比的乘积。
         dtype: str
         default: 1.0
       - key: max_recent_files
-        name: Maximum number of recently opened files in list
+        name: 最近打开文件列表的最大数量
         dtype: int
         default: 10
 
@@ -131,53 +131,53 @@ runtime:
   - key: log
     items:
       - key: debug_file
-        name: Debug file
+        name: 调试输出文件
         dtype: str
         default: stderr
       - key: debug_level
-        name: Debug level
+        name: 调试级别
         dtype: str
         default: crit
       - key: log_file
-        name: Log file
+        name: 日志文件
         dtype: str
         default: stdout
       - key: log_level
-        name: Log level
+        name: 日志级别
         dtype: str
         default: info
   - key: perfcounters
     items:
       - key: clock
-        name: Perfcounters clock
+        name: 性能计数器时钟源
         dtype: str
         default: thread
       - key: export
-        name: Perfcounters export
+        name: 导出性能计数器
         dtype: bool
         default: False
       - key: enabled
-        name: Perfcounters enabled
+        name: 启用性能计数器
         dtype: bool
         default: False
   - key: controlport
     items:
       - key: edges_list
-        name: Controlport edges list
+        name: 列出 ControlPort 边
         dtype: bool
         default: False
       - key: enabled
-        name: Controlport enabled
+        name: 启用 ControlPort
         dtype: bool
         default: False
   - key: default
     items:
       - key: max_messages
-        name: Max messages
+        name: 最大消息数
         dtype: int
         default: 8192
       - key: verbose
-        name: Verbose
+        name: 详细输出
         dtype: bool
         default: False
 

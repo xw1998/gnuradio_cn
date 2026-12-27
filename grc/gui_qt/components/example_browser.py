@@ -42,7 +42,7 @@ class Worker(QRunnable):
         try:
             result = self.fn(*self.args, **self.kwargs)
         except:
-            print("Error in background task:")
+            print("后台任务出错：")
             traceback.print_exc()
         else:
             self.signals.result.emit(result)
@@ -55,7 +55,7 @@ class ExampleBrowserDialog(QDialog):
         self.setMinimumSize(600, 400)
         self.setModal(True)
 
-        self.setWindowTitle("GRC Examples")
+        self.setWindowTitle("GRC 示例")
         self.browser = browser
         self.layout = QVBoxLayout()
         self.setLayout(self.layout)
@@ -73,11 +73,11 @@ class ExampleBrowser(QWidget, base.Component):
     }
 
     gen_opts_dict = {
-        'no_gui': 'No GUI',
-        'qt_gui': 'Qt GUI',
-        'bokeh_gui': 'Bokeh GUI',
-        'hb': 'Hier block ',
-        'hb_qt_gui': 'Hier block (Qt GUI)'
+        'no_gui': '无界面',
+        'qt_gui': 'Qt 图形界面',
+        'bokeh_gui': 'Bokeh 图形界面',
+        'hb': '层级模块',
+        'hb_qt_gui': '层级模块（Qt 图形界面）'
     }
 
     def __init__(self):
@@ -164,25 +164,25 @@ class ExampleBrowser(QWidget, base.Component):
                 item.setData(0, self.data_role, QVariant(ex))
 
     def reset_preview(self):
-        self.title_label.setText(f"<b>Title:</b> ")
-        self.author_label.setText(f"<b>Author:</b> ")
-        self.language_label.setText(f"<b>Output language:</b> ")
-        self.gen_opts_label.setText(f"<b>Type:</b> ")
+        self.title_label.setText(f"<b>标题：</b> ")
+        self.author_label.setText(f"<b>作者：</b> ")
+        self.language_label.setText(f"<b>输出语言：</b> ")
+        self.gen_opts_label.setText(f"<b>类型：</b> ")
         self.desc_label.setText('')
         self.image_label.setPixmap(QPixmap())
 
     def populate_preview(self):
         ex = self.tree_widget.currentItem().data(0, self.data_role)
 
-        self.title_label.setText(f"<b>Title:</b> {ex['title'] if ex else ''}")
-        self.author_label.setText(f"<b>Author:</b> {ex['author'] if ex else ''}")
+        self.title_label.setText(f"<b>标题：</b> {ex['title'] if ex else ''}")
+        self.author_label.setText(f"<b>作者：</b> {ex['author'] if ex else ''}")
         try:
             self.language_label.setText(
-                f"<b>Output language:</b> {self.lang_dict[ex['output_language']] if ex else ''}")
-            self.gen_opts_label.setText(f"<b>Type:</b> {self.gen_opts_dict[ex['generate_options']] if ex else ''}")
+                f"<b>输出语言：</b> {self.lang_dict[ex['output_language']] if ex else ''}")
+            self.gen_opts_label.setText(f"<b>类型：</b> {self.gen_opts_dict[ex['generate_options']] if ex else ''}")
         except KeyError:
-            self.language_label.setText(f"<b>Output language:</b> ")
-            self.gen_opts_label.setText(f"<b>Type:</b> ")
+            self.language_label.setText(f"<b>输出语言：</b> ")
+            self.gen_opts_label.setText(f"<b>类型：</b> ")
         self.desc_label.setText(ex["desc"] if ex else '')
 
         if ex:
@@ -258,7 +258,7 @@ class ExampleBrowser(QWidget, base.Component):
         with Cache(cache_file, log=False) as cache:
             for entry in self.platform.config.example_paths:
                 if entry == '':
-                    log.info("Empty example path!")
+                    log.info("示例路径为空！")
                     continue
                 examples_dict[entry] = []
                 if os.path.isdir(entry):
@@ -269,7 +269,7 @@ class ExampleBrowser(QWidget, base.Component):
                     for dirpath, dirnames, filenames in os.walk(entry):
                         dirnames.sort()
                         current_subdir += 1
-                        progress_callback.emit((int(100 * current_subdir / subdirs), "Indexing examples"))
+                        progress_callback.emit((int(100 * current_subdir / subdirs), "正在索引示例"))
                         for filename in sorted(filter(lambda f: f.endswith('.' + ext), filenames)):
                             file_path = os.path.join(dirpath, filename)
                             try:

@@ -52,19 +52,18 @@ def validate_block_id(param, black_listed_ids: List[str]) -> None:
     value = param.value
     # Can python use this as a variable?
     if not re.match(r'^[a-z|A-Z]\w*$', value):
-        raise ValidateError('ID "{}" must begin with a letter and may contain letters, numbers, '
-                            'and underscores.'.format(value))
+        raise ValidateError('ID "{}" 必须以字母开头，只能包含字母、数字和下划线。'.format(value))
     if (value in ID_BLACKLIST or value in black_listed_ids) \
             and not getattr(param.parent_block, 'exempt_from_id_validation', False):
         # Grant blacklist exemption to epy blocks and modules
-        raise ValidateError('ID "{}" is blacklisted.'.format(value))
+        raise ValidateError('ID "{}" 在禁用名称列表中。'.format(value))
     block_names = [
         block.name for block in param.parent_flowgraph.iter_enabled_blocks()]
     # Id should only appear once, or zero times if block is disabled
     if param.key == 'id' and block_names.count(value) > 1:
-        raise ValidateError('ID "{}" is not unique.'.format(value))
+        raise ValidateError('ID "{}" 不唯一（已被其他模块使用）。'.format(value))
     elif value not in block_names:
-        raise ValidateError('ID "{}" does not exist.'.format(value))
+        raise ValidateError('ID "{}" 不存在。'.format(value))
 
 
 @validates('name')
@@ -74,8 +73,7 @@ def validate_name(param, _) -> None:
     # Allow blank to pass validation
     # Can python use this as a variable?
     if not re.match(r'^([a-z|A-Z]\w*)?$', value):
-        raise ValidateError('ID "{}" must begin with a letter and may contain letters, numbers, '
-                            'and underscores.'.format(value))
+        raise ValidateError('ID "{}" 必须以字母开头，只能包含字母、数字和下划线。'.format(value))
 
 
 @validates('stream_id')
@@ -89,17 +87,17 @@ def validate_stream_id(param, _) -> None:
     # Check that the virtual sink's stream id is unique
     if isinstance(param.parent_block, blocks.VirtualSink) and stream_ids.count(value) >= 2:
         # Id should only appear once, or zero times if block is disabled
-        raise ValidateError('Stream ID "{}" is not unique.'.format(value))
+        raise ValidateError('流 ID "{}" 不唯一。'.format(value))
     # Check that the virtual source's steam id is found
     elif isinstance(param.parent_block, blocks.VirtualSource) and value not in stream_ids:
-        raise ValidateError('Stream ID "{}" is not found.'.format(value))
+        raise ValidateError('未找到流 ID "{}"。'.format(value))
 
 
 @validates('complex', 'real', 'float', 'int')
 def validate_scalar(param, _) -> None:
     valid_types = Constants.PARAM_TYPE_MAP[param.dtype]
     if not isinstance(param.get_evaluated(), valid_types):
-        raise ValidateError('Expression {!r} is invalid for type {!r}.'.format(
+        raise ValidateError('表达式 {!r} 对类型 {!r} 无效。'.format(
             param.get_evaluated(), param.dtype))
 
 
@@ -108,12 +106,12 @@ def validate_vector(param, _) -> None:
     # todo: check vector types
 
     if param.get_evaluated() is None:
-        raise ValidateError('Expression {!r} is invalid for type{!r}.'.format(
+        raise ValidateError('表达式 {!r} 对类型 {!r} 无效。'.format(
             param.get_evaluated(), param.dtype))
 
     valid_types = Constants.PARAM_TYPE_MAP[param.dtype.split('_', 1)[0]]
     if not all(isinstance(item, valid_types) for item in param.get_evaluated()):
-        raise ValidateError('Expression {!r} is invalid for type {!r}.'.format(
+        raise ValidateError('表达式 {!r} 对类型 {!r} 无效。'.format(
             param.get_evaluated(), param.dtype))
 
 

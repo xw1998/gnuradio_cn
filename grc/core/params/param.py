@@ -159,7 +159,7 @@ class Param(Element):
         Element.validate(self)
         if self.dtype not in Constants.PARAM_TYPE_NAMES:
             self.add_error_message(
-                'Type "{}" is not a possible type.'.format(self.dtype))
+                '类型 "{}" 不是有效的参数类型。'.format(self.dtype))
 
         validator = dtypes.validators.get(self.dtype, None)
         if self._init and validator:
@@ -353,7 +353,7 @@ class Param(Element):
 
             if not isinstance(e, (list, tuple)) or len(e) not in (2, 4) or not all(isinstance(ei, int) for ei in e):
                 self.add_error_message(
-                    'Invalid GUI Hint entered: {e!r} (Must be a list of {{2,4}} non-negative integers).'.format(e=e))
+                    'GUI 布局提示无效：{e!r}（必须是包含 2 个或 4 个非负整数的列表）。'.format(e=e))
 
             if len(e) == 2:
                 row, col = e
@@ -363,11 +363,11 @@ class Param(Element):
 
             if (row < 0) or (col < 0):
                 self.add_error_message(
-                    'Invalid GUI Hint entered: {e!r} (non-negative rows/cols only).'.format(e=e))
+                    'GUI 布局提示无效：{e!r}（行号和列号必须为非负整数）。'.format(e=e))
 
             if (row_span < 1) or (col_span < 1):
                 self.add_error_message(
-                    'Invalid GUI Hint entered: {e!r} (positive row/column span required).'.format(e=e))
+                    'GUI 布局提示无效：{e!r}（行跨度和列跨度必须为正整数）。'.format(e=e))
 
             return row, col, row_span, col_span
 
@@ -377,13 +377,13 @@ class Param(Element):
             tab_block = next(iter(tabs), None)
             if not tab_block:
                 self.add_error_message(
-                    'Invalid tab name entered: {tab} (Tab name not found).'.format(tab=tab))
+                    '输入的标签页名称无效：{tab}（未找到该标签页）。'.format(tab=tab))
                 return
 
             tab_index_size = int(tab_block.params['num_tabs'].value)
             if index >= tab_index_size:
                 self.add_error_message(
-                    'Invalid tab index entered: {tab}@{index} (Index out of range).'.format(tab=tab, index=index))
+                    '输入的标签页索引无效：{tab}@{index}（索引超出范围）。'.format(tab=tab, index=index))
 
         # Collision Detection
         def collision_detection(row, col, row_span, col_span):
@@ -400,7 +400,7 @@ class Param(Element):
                 collision = next(
                     iter(self.hostage_cells & other.hostage_cells), None)
                 if collision:
-                    self.add_error_message('Block {block!r} is also using parent {parent!r}, cell {cell!r}.'.format(
+                    self.add_error_message('模块 {block!r} 同时占用了面板 {parent!r} 的单元格 {cell!r}。'.format(
                         block=other.parent_block.name, parent=collision[0], cell=collision[1]
                     ))
 

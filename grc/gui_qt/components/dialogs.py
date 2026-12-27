@@ -11,6 +11,58 @@ from qtpy.QtWidgets import (QLineEdit, QDialog, QDialogButtonBox, QTreeView,
                             QFileDialog, QApplication, QScrollArea)
 
 
+_DTYPE_ZH = {
+    'complex': '复浮点',
+    'float': '浮点',
+    'real': '实数',
+    'int': '整数',
+    'short': '短整数',
+    'byte': '字节',
+    'bit': '比特',
+    'bits': '比特',
+    'raw': '原始字节',
+    'string': '字符串',
+    'bool': '布尔',
+    'enum': '枚举',
+    'hex': '十六进制',
+    'id': '标识',
+    'gui_hint': '界面提示',
+    'message': '消息',
+    'int_vector': '整数向量',
+    'float_vector': '浮点向量',
+    'real_vector': '实数向量',
+    'complex_vector': '复浮点向量',
+    'file_open': '打开文件',
+    'file_save': '保存文件',
+    'fc64': '复浮点 64 位',
+    'fc32': '复浮点 32 位',
+    'sc64': '复整数 64 位',
+    'sc32': '复整数 32 位',
+    'sc16': '复整数 16 位',
+    'sc8': '复整数 8 位',
+    'f64': '浮点 64 位',
+    'f32': '浮点 32 位',
+    's64': '整数 64 位',
+    's32': '整数 32 位',
+    's16': '整数 16 位',
+    's8': '整数 8 位',
+}
+
+_PARAM_TAB_ZH = {
+    'General': '常规',
+    'Advanced': '高级',
+    'Fields': '字段',
+    'Config': '配置',
+    'RF Options': '射频选项',
+    'FE Corrections': '前端校正',
+    'Trigger': '触发',
+    'Filter': '滤波器',
+    'Optional': '可选',
+    'TX1': '发射 1',
+    'TX2': '发射 2',
+}
+
+
 class ErrorsDialog(QDialog):
     def __init__(self, flowgraph):
         super().__init__()
@@ -18,9 +70,10 @@ class ErrorsDialog(QDialog):
         self.store = []
         self.setModal(True)
         self.resize(700, MIN_DIALOG_HEIGHT)
-        self.setWindowTitle("Errors and Warnings")
+        self.setWindowTitle("错误与警告")
         buttons = QDialogButtonBox.Close
         self.buttonBox = QDialogButtonBox(buttons)
+        self.buttonBox.button(QDialogButtonBox.Close).setText("关闭")
         self.buttonBox.rejected.connect(self.reject)  # close
         self.treeview = QTreeView()
         self.treeview.setEditTriggers(QTreeView.NoEditTriggers)
@@ -35,20 +88,20 @@ class ErrorsDialog(QDialog):
     def update(self):
         # TODO: Make sure the columns are wide enough
         self.model.clear()
-        self.model.setHorizontalHeaderLabels(['Source', 'Aspect', 'Message'])
+        self.model.setHorizontalHeaderLabels(['来源', '位置', '消息'])
         for element, message in self.flowgraph.iter_error_messages():
             if element.is_block:
                 src, aspect = QStandardItem(element.name), QStandardItem('')
             elif element.is_connection:
                 src = QStandardItem(element.source_block.name)
-                aspect = QStandardItem("Connection to '{}'".format(element.sink_block.name))
+                aspect = QStandardItem("连接到 '{}'".format(element.sink_block.name))
             elif element.is_port:
                 src = QStandardItem(element.parent_block.name)
                 aspect = QStandardItem("{} '{}'".format(
-                    'Sink' if element.is_sink else 'Source', element.name))
+                    '输入端口' if element.is_sink else '输出端口', element.name))
             elif element.is_param:
                 src = QStandardItem(element.parent_block.name)
-                aspect = QStandardItem("Param '{}'".format(element.name))
+                aspect = QStandardItem("参数 '{}'".format(element.name))
             else:
                 src = aspect = QStandardItem('')
             self.model.appendRow([src, aspect, QStandardItem(message)])
@@ -63,7 +116,7 @@ class PropsDialog(QDialog):
         self.setModal(True)
         self.force_show_id = force_show_id
 
-        self.setWindowTitle(f"Properties: {self._block.label}")
+        self.setWindowTitle(f"属性：{self._block.label}")
 
         categories = (p.category for p in self._block.params.values())
 
@@ -81,13 +134,15 @@ class PropsDialog(QDialog):
         self.tabs = QTabWidget()
         self.ignore_dtype_labels = ["_multiline", "_multiline_python_external", "file_open", "file_save"]
 
+        self._tab_categories = []
         for cat in unique_categories():
             qvb = self.build_param_entrys(cat)
             tab = QWidget()
             tab.setLayout(qvb)
             scrollarea = QScrollArea()
             scrollarea.setWidget(tab)
-            self.tabs.addTab(scrollarea, cat)
+            self._tab_categories.append(cat)
+            self.tabs.addTab(scrollarea, _PARAM_TAB_ZH.get(cat, cat))
 
         self.scroll_error = QScrollArea()
 
@@ -100,6 +155,8 @@ class PropsDialog(QDialog):
 
         buttons = QDialogButtonBox.Ok | QDialogButtonBox.Cancel
         self.buttonBox = QDialogButtonBox(buttons)
+        self.buttonBox.button(QDialogButtonBox.Ok).setText("确定")
+        self.buttonBox.button(QDialogButtonBox.Cancel).setText("取消")
         self.buttonBox.accepted.connect(self.accept)
         self.buttonBox.rejected.connect(self.reject)
         self.layout = QVBoxLayout()
@@ -132,7 +189,7 @@ class PropsDialog(QDialog):
             if param.category == cat and param.hide != "all":
                 dtype_label = None
                 if param.dtype not in self.ignore_dtype_labels:
-                    dtype_label = QLabel(f"[{param.dtype}]")
+                    dtype_label = QLabel("[{}]".format(_DTYPE_ZH.get(param.dtype, param.dtype)))
                 qvb.addWidget(QLabel(param.name), i, 0)
                 if param.dtype == "enum" or param.options:
                     dropdown = QComboBox()
@@ -184,9 +241,9 @@ class PropsDialog(QDialog):
                         self.qsettings.setValue("grc/editor", editor)
                     editor_widget = QWidget()
                     editor_widget.setLayout(QHBoxLayout())
-                    open_editor_button = QPushButton("Open in Editor")
+                    open_editor_button = QPushButton("在编辑器中打开")
                     open_editor_button.clicked.connect(open_editor)
-                    choose_editor_button = QPushButton("Choose Editor")
+                    choose_editor_button = QPushButton("选择编辑器")
                     choose_editor_button.clicked.connect(open_chooser)
                     editor_widget.layout().addWidget(open_editor_button)
                     editor_widget.layout().addWidget(choose_editor_button)
@@ -220,7 +277,7 @@ class PropsDialog(QDialog):
                         par.param.set_value(key)
         self._block.rewrite()
         self._block.validate()
-        cat = self.tabs.tabText(index)
+        cat = self._tab_categories[index]
         self.edit_params.clear()
         qvb = self.build_param_entrys(cat)
         tab = QWidget()
@@ -253,12 +310,12 @@ class PropsDialog(QDialog):
         return layout.itemAtPosition(location[0], 1).widget()
 
     def open_filero(self):
-        f_name, fltr = QFileDialog.getOpenFileName(self, "Open a Data File")
+        f_name, fltr = QFileDialog.getOpenFileName(self, "打开数据文件")
         button = self.sender()
         self.find_param_widget(button).setText(f_name)
 
     def open_filerw(self):
-        f_name, fltr = QFileDialog.getSaveFileName(self, "Save a Data File")
+        f_name, fltr = QFileDialog.getSaveFileName(self, "保存数据文件")
         button = self.sender()
         self.find_param_widget(button).setText(f_name)
 

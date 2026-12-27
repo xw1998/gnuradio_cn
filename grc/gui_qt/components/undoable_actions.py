@@ -47,7 +47,7 @@ class RotateAction(QUndoCommand):
     def __init__(self, scene: FlowgraphScene, delta_angle: int):
         QUndoCommand.__init__(self)
         log.debug("init RotateAction")
-        self.setText('Rotate')
+        self.setText('旋转')
         self.g_blocks = scene.selected_blocks()
         self.scene = scene
         self.delta_angle = delta_angle
@@ -63,7 +63,7 @@ class MoveAction(QUndoCommand):
     def __init__(self, scene: FlowgraphScene, diff: QPointF):
         QUndoCommand.__init__(self)
         log.debug("init MoveAction")
-        self.setText('Move')
+        self.setText('移动')
         self.g_blocks = scene.selected_blocks()
         self.scene = scene
         self.x = diff.x()
@@ -93,7 +93,7 @@ class EnableAction(ChangeStateAction):
     def __init__(self, scene: FlowgraphScene):
         ChangeStateAction.__init__(self, scene)
         log.debug("init EnableAction")
-        self.setText('Enable')
+        self.setText('启用')
         for i in range(len(self.g_blocks)):
             self.new_states[i]['state'] = 'enabled'
 
@@ -102,7 +102,7 @@ class DisableAction(ChangeStateAction):
     def __init__(self, scene: FlowgraphScene):
         ChangeStateAction.__init__(self, scene)
         log.debug("init DisableAction")
-        self.setText('Disable')
+        self.setText('禁用')
         for i in range(len(self.g_blocks)):
             self.new_states[i]['state'] = 'disabled'
 
@@ -111,7 +111,7 @@ class BypassAction(ChangeStateAction):
     def __init__(self, scene: FlowgraphScene):
         ChangeStateAction.__init__(self, scene)
         log.debug("init BypassAction")
-        self.setText('Bypass')
+        self.setText('旁路')
         for i in range(len(self.g_blocks)):
             self.new_states[i]['state'] = 'bypassed'
 
@@ -122,7 +122,7 @@ class BlockPropsChangeAction(QUndoCommand):
     def __init__(self, scene: FlowgraphScene, c_block: Block):
         QUndoCommand.__init__(self)
         log.debug("init BlockPropsChangeAction")
-        self.setText(f'{c_block.name} block: Change properties')
+        self.setText(f'模块 {c_block.name}：更改属性')
         self.scene = scene
         self.c_block = c_block
         self.old_data = copy(c_block.old_data)
@@ -161,7 +161,7 @@ class BussifyAction(QUndoCommand):
     def __init__(self, scene: FlowgraphScene, direction: str):  # direction is either "sink" or "source"
         QUndoCommand.__init__(self)
         log.debug("init BussifyAction")
-        self.setText(f'Toggle bus {direction}')
+        self.setText('切换总线 ' + ('输入' if direction == 'sink' else '输出'))
         self.scene = scene
         self.direction = direction
         self.g_blocks = scene.selected_blocks()
@@ -183,7 +183,7 @@ class NewElementAction(QUndoCommand):
     def __init__(self, scene: FlowgraphScene, element: Element):
         QUndoCommand.__init__(self)
         log.debug("init NewElementAction")
-        self.setText('New')
+        self.setText('新建')
         self.scene = scene
         self.element = element
         self.first = True
@@ -210,7 +210,7 @@ class DeleteElementAction(QUndoCommand):
     def __init__(self, scene: FlowgraphScene):
         QUndoCommand.__init__(self)
         log.debug("init DeleteElementAction")
-        self.setText('Delete')
+        self.setText('删除')
         self.scene = scene
         self.g_connections = scene.selected_connections()
         self.g_blocks = scene.selected_blocks()

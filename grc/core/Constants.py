@@ -97,22 +97,22 @@ GRC_COLOR_GREY = '#BDBDBD'
 GRC_COLOR_WHITE = '#FFFFFF'
 
 CORE_TYPES = (  # name, key, sizeof, color
-    ('Complex Float 64', 'fc64', 16, GRC_COLOR_BROWN),
-    ('Complex Float 32', 'fc32', 8, GRC_COLOR_BLUE),
-    ('Complex Integer 64', 'sc64', 16, GRC_COLOR_LIGHT_GREEN),
-    ('Complex Integer 32', 'sc32', 8, GRC_COLOR_GREEN),
-    ('Complex Integer 16', 'sc16', 4, GRC_COLOR_AMBER),
-    ('Complex Integer 8', 'sc8', 2, GRC_COLOR_PURPLE),
-    ('Float 64', 'f64', 8, GRC_COLOR_CYAN),
-    ('Float 32', 'f32', 4, GRC_COLOR_ORANGE),
-    ('Integer 64', 's64', 8, GRC_COLOR_LIME),
-    ('Integer 32', 's32', 4, GRC_COLOR_TEAL),
-    ('Integer 16', 's16', 2, GRC_COLOR_YELLOW),
-    ('Integer 8', 's8', 1, GRC_COLOR_PURPLE_A400),
-    ('Bits (unpacked byte)', 'bit', 1, GRC_COLOR_PURPLE_A100),
-    ('Async Message', 'message', 0, GRC_COLOR_GREY),
-    ('Bus Connection', 'bus', 0, GRC_COLOR_WHITE),
-    ('Wildcard', '', 0, GRC_COLOR_WHITE),
+    ('复浮点 64 位', 'fc64', 16, GRC_COLOR_BROWN),
+    ('复浮点 32 位', 'fc32', 8, GRC_COLOR_BLUE),
+    ('复整数 64 位', 'sc64', 16, GRC_COLOR_LIGHT_GREEN),
+    ('复整数 32 位', 'sc32', 8, GRC_COLOR_GREEN),
+    ('复整数 16 位', 'sc16', 4, GRC_COLOR_AMBER),
+    ('复整数 8 位', 'sc8', 2, GRC_COLOR_PURPLE),
+    ('浮点 64 位', 'f64', 8, GRC_COLOR_CYAN),
+    ('浮点 32 位', 'f32', 4, GRC_COLOR_ORANGE),
+    ('整数 64 位', 's64', 8, GRC_COLOR_LIME),
+    ('整数 32 位', 's32', 4, GRC_COLOR_TEAL),
+    ('整数 16 位', 's16', 2, GRC_COLOR_YELLOW),
+    ('整数 8 位', 's8', 1, GRC_COLOR_PURPLE_A400),
+    ('比特（未打包字节）', 'bit', 1, GRC_COLOR_PURPLE_A100),
+    ('异步消息', 'message', 0, GRC_COLOR_GREY),
+    ('总线连接', 'bus', 0, GRC_COLOR_WHITE),
+    ('通配类型', '', 0, GRC_COLOR_WHITE),
 )
 
 ALIAS_TYPES = {

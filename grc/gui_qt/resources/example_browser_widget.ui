@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>示例浏览器</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -88,7 +88,7 @@
           </size>
          </property>
          <property name="text">
-          <string>Image</string>
+          <string>图像</string>
          </property>
          <property name="scaledContents">
           <bool>true</bool>
@@ -101,7 +101,7 @@
        <item>
         <widget class="QLabel" name="title_label">
          <property name="text">
-          <string>Title</string>
+          <string>标题</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
@@ -111,7 +111,7 @@
        <item>
         <widget class="QLabel" name="author_label">
          <property name="text">
-          <string>Author</string>
+          <string>作者</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
@@ -121,14 +121,14 @@
        <item>
         <widget class="QLabel" name="gen_opts_label">
          <property name="text">
-          <string>Generate options</string>
+          <string>生成选项</string>
          </property>
         </widget>
        </item>
        <item>
         <widget class="QLabel" name="language_label">
          <property name="text">
-          <string>Language</string>
+          <string>语言</string>
          </property>
         </widget>
        </item>
@@ -148,7 +148,7 @@
           </sizepolicy>
          </property>
          <property name="text">
-          <string>Description</string>
+          <string>描述</string>
          </property>
          <property name="alignment">
           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
@@ -172,7 +172,7 @@
             </sizepolicy>
            </property>
            <property name="text">
-            <string>Close</string>
+            <string>关闭</string>
            </property>
           </widget>
          </item>
@@ -185,7 +185,7 @@
             </sizepolicy>
            </property>
            <property name="text">
-            <string>Open</string>
+            <string>打开</string>
            </property>
           </widget>
          </item>

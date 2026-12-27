@@ -27,18 +27,20 @@ class PreferencesDialog(QDialog):
         self.setMinimumSize(600, 400)
         self.setModal(True)
 
-        self.setWindowTitle("GRC Preferences")
+        self.setWindowTitle("GRC 首选项")
         self.tab_widget = QTabWidget()
 
         self.rt_prefs = QSettings(gr.userconf_path() + "/config.conf", QSettings.IniFormat)
 
-        with open(Paths.AVAILABLE_PREFS_YML) as available_prefs_yml:
+        with open(Paths.AVAILABLE_PREFS_YML, encoding="utf-8") as available_prefs_yml:
             self.pref_dict = yaml.safe_load(available_prefs_yml)
 
         self.populate_tabs()
 
         buttons = QDialogButtonBox.Save | QDialogButtonBox.Cancel
         self.buttonBox = QDialogButtonBox(buttons)
+        self.buttonBox.button(QDialogButtonBox.Save).setText("保存")
+        self.buttonBox.button(QDialogButtonBox.Cancel).setText("取消")
         self.buttonBox.accepted.connect(self.accept)
         self.buttonBox.rejected.connect(self.reject)
         self.layout = QVBoxLayout()
@@ -140,7 +142,7 @@ class PreferencesDialog(QDialog):
 
                 rt_tab.form.addRow(item['_label'], item['_edit'])
 
-        self.tab_widget.addTab(rt_tab, 'Runtime')
+        self.tab_widget.addTab(rt_tab, '运行时')
 
     def save_all(self):
         log.debug(f'Writing changes to {self.qsettings.fileName()}')

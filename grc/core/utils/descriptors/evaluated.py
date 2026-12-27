@@ -23,11 +23,11 @@ class Evaluated(object):
             value = instance.parent_block.evaluate(raw)
         except Exception as error:
             if raw:
-                instance.add_error_message(f"Failed to eval '{raw}': ({type(error)}) {error}")
+                instance.add_error_message(f"无法求值 '{raw}'：({type(error)}) {error}")
             return self.default
 
         if not isinstance(value, self.expected_type):
-            instance.add_error_message("Can not cast evaluated value '{}' to type {}"
+            instance.add_error_message("无法将求值结果 '{}' 转换为类型 {}"
                                        "".format(value, self.expected_type))
             return self.default
         # print(instance, self.name, raw, value)
@@ -76,7 +76,7 @@ class EvaluatedEnum(Evaluated):
         value = super(EvaluatedEnum, self).default_eval_func(instance)
         if value not in self.allowed_values:
             instance.add_error_message(
-                "Value '{}' not in allowed values".format(value))
+                "值 '{}' 不在允许的取值范围内".format(value))
             return self.default
         return value
 

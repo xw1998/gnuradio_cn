@@ -125,7 +125,7 @@ class Connection(Element):
         platform = self.parent_platform
 
         if self.type not in platform.connection_templates:
-            self.add_error_message('No connection known between domains "{}" and "{}"'
+            self.add_error_message('域 "{}" 与 "{}" 之间没有已知的连接类型'
                                    ''.format(*self.type))
 
         source_dtype = self.source_port.dtype
@@ -133,14 +133,14 @@ class Connection(Element):
         if source_dtype != sink_dtype and source_dtype not in ALIASES_OF.get(
             sink_dtype, set()
         ):
-            self.add_error_message('Source IO type "{}" does not match sink IO type "{}".'.format(
+            self.add_error_message('源端口 IO 类型 "{}" 与汇端口 IO 类型 "{}" 不匹配。'.format(
                 source_dtype, sink_dtype))
 
         source_size = self.source_port.item_size
         sink_size = self.sink_port.item_size
         if source_size != sink_size:
             self.add_error_message(
-                'Source IO size "{}" does not match sink IO size "{}".'.format(source_size, sink_size))
+                '源端口 IO 大小 "{}" 与汇端口 IO 大小 "{}" 不匹配。'.format(source_size, sink_size))
 
     ##############################################
     # Import/Export Methods

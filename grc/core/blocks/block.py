@@ -148,7 +148,7 @@ class Block(Element):
             pass
         except Exception:
             self.add_error_message(
-                f'Failed to evaluate import expression {imports!r}')
+                f'无法求值导入表达式 {imports!r}')
 
     def update_bus_logic(self):
         ###############################
@@ -250,10 +250,10 @@ class Block(Element):
             try:
                 if not self.evaluate(expr):
                     self.add_error_message(
-                        'Assertion "{}" failed.'.format(expr))
+                        '断言 "{}" 失败。'.format(expr))
             except Exception:
                 self.add_error_message(
-                    'Assertion "{}" did not evaluate.'.format(expr))
+                    '断言 "{}" 无法求值。'.format(expr))
 
     def _validate_generate_mode_compat(self):
         """check if this is a GUI block and matches the selected generate option"""
@@ -264,7 +264,7 @@ class Block(Element):
                 flag in self.flags or self.label.upper().startswith(label)
             )
             if block_requires_mode and current_generate_option not in valid_options:
-                self.add_error_message("Can't generate this block in mode: {} ".format(
+                self.add_error_message("无法在当前模式下生成该模块：{} ".format(
                     repr(current_generate_option)))
 
         check_generate_mode('QT GUI', Flags.NEED_QT_GUI,
@@ -277,12 +277,12 @@ class Block(Element):
         if current_output_language == 'cpp':
             if 'cpp' not in self.flags:
                 self.add_error_message(
-                    "This block does not support C++ output.")
+                    "该模块不支持 C++ 输出。")
 
             if self.key == 'parameter':
                 if not self.params['type'].value:
                     self.add_error_message(
-                        "C++ output requires you to choose a parameter type.")
+                        "使用 C++ 输出时必须选择参数类型。")
 
     def _validate_var_value(self):
         """or variables check the value (only if var_value is used)"""
@@ -292,7 +292,7 @@ class Block(Element):
                     self.value, local_namespace=self.namespace)
             except Exception as err:
                 self.add_error_message(
-                    'Value "{}" cannot be evaluated:\n{}'.format(self.value, err))
+                    '无法求值 "{}"：\n{}'.format(self.value, err))
     # endregion
 
     # region Properties
