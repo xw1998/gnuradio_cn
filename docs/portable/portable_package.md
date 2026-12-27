@@ -6,7 +6,7 @@
 
 ## 1. 发行包与结构
 
-便携包名：`GNU Radio 3.10.12 中文便携版.zip`（解压得到同名文件夹，约 235.5 MB，16,419 个文件 / 16,427 个 zip 条目含 8 个空目录占位，解压约 728 MB）。打包时排除 `home/` 运行数据与 `__pycache__` / `*.pyc`：首次导入现场编译字节码，实测不影响模块导入与流图。
+便携包名：`GNU Radio 3.10.12 中文便携版.zip`（解压得到同名文件夹，约 235.8 MB，16,438 个文件 / 16,446 个 zip 条目含 8 个空目录占位，解压约 695 MB）。打包时排除 `home/` 运行数据与 `__pycache__` / `*.pyc`：首次导入现场编译字节码，实测不影响模块导入与流图。
 
 ```
 GNU Radio 3.10.12 中文便携版/
@@ -17,10 +17,10 @@ GNU Radio 3.10.12 中文便携版/
   grctl_mcp.cmd            MCP 外壳入口（stdio JSON-RPC 2.0）
   grctl/                   接入层源码副本（gblocks/ggraph/gcompiler/grunner/runner_entry/cli/util/mcp_server）
   skill/gnuradio-portable/ 教 AI 使用本包的技能（SKILL.md + references/cli|mcp|workflow|troubleshooting.md）
-  docs/portable/           grctl CLI / MCP 冻结接口文档（grctl_cli_v1.md、grctl_mcp_v1.md）
+  docs/portable/           grctl CLI / MCP 冻结接口文档、Windows 稳定性与 HackRF 文档及第三方补丁（patches/）
   setenv.cmd               GRROOT/PATH/PYTHONHOME/GR_PREFIX/XDG_*/GR_CONF_*/GRC_BLOCKS_PATH/QT_*/GTK 等
-  bin/   195 个 DLL + python.exe + gnuradio-companion.py
-  lib/   Python 3.14 stdlib + site-packages（numpy/scipy/matplotlib/PyQt5/gnuradio/grc）+ girepository
+  bin/   近 200 个 DLL（含 libhackrf.dll、libSoapySDR.dll）+ hackrf_info/sweep/transfer.exe + python.exe + gnuradio-companion.py
+  lib/   Python 3.14 stdlib + site-packages（numpy/scipy/matplotlib/PyQt5/gnuradio/grc）+ girepository + SoapySDR/modules0.9/libHackRFSupport.dll
   share/ grc 块定义（中文）、examples、icons、glib schemas、gtk 数据
   etc/ include/ plugins/ home/
 ```
@@ -78,10 +78,18 @@ GNU Radio 3.10.12 中文便携版/
 | GRC Qt 真实窗口 | 正常 GUI 启动 30 s 存活且出现窗口标题「GNU Radio 流程图编辑器（GRC 中文版）」（不含呼号）；PrintWindow 截图核对主窗口菜单/工具栏/模块库/搜索框/控制台/变量编辑器/标签页均为中文，控制台输出为中文日志；运行时导出首选项对话框全部 46 条文本均为中文 |
 | 双击即用（包根 exe） | 模拟双击 `GNU Radio 中文便携版.exe`（中文+空格路径）：无控制台窗口，3–30 s 内出现中文 GRC Qt 窗口（标题「GNU Radio 流程图编辑器（GRC 中文版）」），进程存活；环境与 `setenv.cmd` 一致；失败弹框带日志 |
 | 作者呼号展示（BA4VIL） | `grctl info`/`--version` 含 `author`/`callsign`=`BA4VIL`；`--help` 含作者行；MCP `initialize` 的 `serverInfo` 含 `author`/`callsign`、`instructions` 含作者；GRC Qt 离屏欢迎横幅与「关于」对话框含 `BA4VIL`，窗口标题不含；GTK `show_about` 设置作者注释；exe 版本资源、`tools/Python 交互环境.cmd` 欢迎行、`使用说明.txt` 含 `BA4VIL` |
+| Windows 运行稳定性 + HackRF One（20 Msps） | 空闲 30 s min 比例 0.9996、8 忙等负载 15 s min 0.9997、长跑 60 s + 4 忙等 min 0.9996，`sO=0`；启停 16 次正常、停止后进程优先级恢复 `NORMAL`；`set_thread_name` 错误刷屏消除（详见 `windows_stability.md` §6） |
 | `grctl` A1–A10 | 37 PASS / 0 FAIL（最终改动后在 stage 复跑）；解压路径复测见上 |
 | `grctl-mcp` B1–B12 | 54 PASS / 0 FAIL（最终改动后在 stage 复跑）；解压路径复测见上 |
 
-## 7. 已知边界
+## 7. Windows 稳定性与 HackRF 支持
+
+- 运行库：`thread.cc`（SetThreadDescription、线程优先级、亲和掩码修复）、`realtime_impl.cc`（不再抬到 REALTIME/TIME_CRITICAL）、`scheduler_tpb.cc` / `tpb_thread_body.cc`（运行期引用计数守护：1 ms 定时器分辨率、关 EcoQoS、进程/线程优先级提升、停止还原）、`gr-soapy`（每次读前重置 flags/time_ns、`sO` 限流）。
+- 第三方补丁（`docs/portable/patches/`）：SoapyHackRF 重启残留状态与虚假唤醒；libhackrf `TRANSFER_COUNT` 4→8。
+- 配置项在 `home\.config\gnuradio\config.conf` 的 `[Windows]` 段：`stability`（默认 true）、`timer_resolution_ms`（默认 1）、`process_priority`（默认 above_normal）、`thread_priority`（默认 above_normal）；不写即默认开启。
+- HackRF：包内 `bin\libhackrf.dll`、`hackrf_info/sweep/transfer.exe`、`lib\SoapySDR\modules0.9\libHackRFSupport.dll`，GRC 专用块「Soapy HackRF 输入」（`soapy_hackrf_source`）；Windows 需自行绑定 WinUSB 驱动（如 Zadig），详见 `docs/portable/windows_stability.md`。
+
+## 8. 已知边界
 
 - `grctl` / `grctl-mcp` 的 `run start` 只支持 `generate_options: no_gui`；tap 只支持 `blocks_vector_sink_x`（长流积累内存，长跑请用 file sink）。
 - GRC 3.10.12 自身很宽松：未知块 id 静默丢弃、悬空连接只打 traceback 仍生成 `.py`；`grctl` 在 validate/generate 前加了结构预检，返回 `COMPILE_ERROR`。
@@ -89,6 +97,6 @@ GNU Radio 3.10.12 中文便携版/
 - 所有运行态文件写在状态目录（默认 `./.grctl/`）；MCP 裁剪落盘文件只增不删，v1 不自动清理。
 - 首次运行 GRC / Python 略慢（现场编译字节码 + 杀软扫描），之后正常。
 
-## 8. English Summary
+## 9. English Summary
 
-The portable distribution is a self-contained Windows folder (about 235.5 MB zipped, ~728 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, natively: the GNU Radio runtime was patched to read environment variables and open files as UTF-8 via wide-character Windows APIs (`utf8_env.h`, `_wfopen`/`_wopen`/`std::filesystem::path`), so no ASCII junction alias is created any more. The single user entry is the native launcher `GNU Radio 中文便携版.exe` at the package root: unzip and double-click it to open the Chinese GRC (Qt) directly, with no console window and no `.cmd` script involved (a small 32-bit Win32 launcher built with mingw32, sources in `portable_launcher/`; `.cmd` entries under `tools/` are advanced fallbacks). It includes a JSON-only `grctl` CLI kernel, a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools), and a `skill/gnuradio-portable/` skill folder (SKILL.md + references for CLI, MCP, workflow and troubleshooting) that teaches AI clients to use the package; the frozen interface specs are shipped in `docs/portable/` inside the package. The callsign `BA4VIL` is kept only in places reached by opening About/info (About dialog, startup welcome banner, the Python REPL banner, `grctl info`/`--version`/`--help`, MCP `initialize` `instructions` and `serverInfo.title/author/callsign`, and package docs); window titles do not show it. Verified on a Chinese+space path copy without any junction: `import gnuradio`, Chinese-named file_source/file_sink I/O, GRC Qt offscreen alive for 30 s, and `grctl.cmd info` returning the native Chinese `blocks_dir`. `grctl` 37/37 and `grctl-mcp` 54/54 were re-run and passed on the stage after the final AI-usability changes (error hints, `grctl --help` epilog, MCP instructions), and the updated extraction test (fresh zip on a Chinese+space path, no junction created) passed end to end.
+The portable distribution is a self-contained Windows folder (about 235.8 MB zipped, ~695 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, natively: the GNU Radio runtime was patched to read environment variables and open files as UTF-8 via wide-character Windows APIs (`utf8_env.h`, `_wfopen`/`_wopen`/`std::filesystem::path`), so no ASCII junction alias is created any more. The single user entry is the native launcher `GNU Radio 中文便携版.exe` at the package root: unzip and double-click it to open the Chinese GRC (Qt) directly, with no console window and no `.cmd` script involved (a small 32-bit Win32 launcher built with mingw32, sources in `portable_launcher/`; `.cmd` entries under `tools/` are advanced fallbacks). It includes a JSON-only `grctl` CLI kernel, a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools), and a `skill/gnuradio-portable/` skill folder (SKILL.md + references for CLI, MCP, workflow and troubleshooting) that teaches AI clients to use the package; the frozen interface specs are shipped in `docs/portable/` inside the package. The callsign `BA4VIL` is kept only in places reached by opening About/info (About dialog, startup welcome banner, the Python REPL banner, `grctl info`/`--version`/`--help`, MCP `initialize` `instructions` and `serverInfo.title/author/callsign`, and package docs); window titles do not show it. Windows stability and HackRF support are covered in `docs/portable/windows_stability.md`: runtime fixes for thread naming/priority/affinity, real-time scheduling, a reference-counted flowgraph runtime guard (timer resolution, EcoQoS, priority lift, restored on stop, configurable via `[Windows]` in `config.conf`), gr-soapy overflow rate-limiting, SoapyHackRF and libhackrf patches; the package bundles libhackrf, `hackrf_info/sweep/transfer`, SoapyHackRF and gr-soapy, and a HackRF One at 20 Msps measured min output ratio 0.9996–0.9997 with zero overflows across idle, loaded and 60 s soak runs, plus 16 clean start/stop cycles. Verified on a Chinese+space path copy without any junction: `import gnuradio`, Chinese-named file_source/file_sink I/O, GRC Qt offscreen alive for 30 s, and `grctl.cmd info` returning the native Chinese `blocks_dir`. `grctl` 37/37 and `grctl-mcp` 54/54 were re-run and passed on the stage after the final AI-usability changes (error hints, `grctl --help` epilog, MCP instructions), and the updated extraction test (fresh zip on a Chinese+space path, no junction created) passed end to end.

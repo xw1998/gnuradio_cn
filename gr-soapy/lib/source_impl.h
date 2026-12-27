@@ -9,6 +9,7 @@
 #ifndef INCLUDED_GR_SOAPY_SOURCE_IMPL_H
 #define INCLUDED_GR_SOAPY_SOURCE_IMPL_H
 
+#include <chrono>
 #include <functional>
 
 #include "block_impl.h"
@@ -59,6 +60,7 @@ public:
 private:
     bool _add_tag;
     const bool _has_hardware_time;
+    std::chrono::steady_clock::time_point _last_overflow_print;
 };
 
 } // namespace soapy

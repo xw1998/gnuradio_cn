@@ -1,0 +1,42 @@
+diff --git a/HackRF_Streaming.cpp b/HackRF_Streaming.cpp
+index 9ea8514..4b4c97e 100644
+--- a/HackRF_Streaming.cpp
++++ b/HackRF_Streaming.cpp
+@@ -341,11 +341,19 @@ int SoapyHackRF::activateStream(
+ 
+ 		SoapySDR_logf(SOAPY_SDR_DEBUG, "Start RX");
+ 
+-		//reset buffer tracking before streaming
++		// reset buffer tracking before streaming. Also drop any stale
++		// remainder/overflow state left over from a previous run; otherwise a
++		// stop while a buffer was partially consumed leaves remainderHandle
++		// dangling and the next start underflows buf_count.
+ 		{
++			std::lock_guard<std::mutex> buf_lock(_buf_mutex);
+ 			_rx_stream.buf_count = 0;
+ 			_rx_stream.buf_head = 0;
+ 			_rx_stream.buf_tail = 0;
++			_rx_stream.overflow = false;
++			_rx_stream.remainderSamps = 0;
++			_rx_stream.remainderOffset = 0;
++			_rx_stream.remainderHandle = -1;
+ 		}
+ 
+ 		int ret = hackrf_start_rx(_dev, _hackrf_rx_callback, (void *) this);
+@@ -783,10 +791,14 @@ int SoapyHackRF::acquireReadBuffer(
+ 
+ 	std::unique_lock <std::mutex> lock( _buf_mutex );
+ 
++	// Wait until data arrives or the (absolute) timeout expires. A deadline
++	// loop tolerates spurious wake-ups instead of returning SOAPY_SDR_TIMEOUT
++	// early and making gr-soapy spin.
++	const auto deadline = std::chrono::steady_clock::now() + std::chrono::microseconds(timeoutUs);
+ 	while (_rx_stream.buf_count == 0)
+ 	{
+-		_buf_cond.wait_for(lock, std::chrono::microseconds(timeoutUs));
+-		if (_rx_stream.buf_count == 0) return SOAPY_SDR_TIMEOUT;
++		if (std::chrono::steady_clock::now() >= deadline) return SOAPY_SDR_TIMEOUT;
++		_buf_cond.wait_until(lock, deadline);
+ 	}
+ 
+ 	if(_rx_stream.overflow) {

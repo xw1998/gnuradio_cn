@@ -63,22 +63,25 @@ namespace realtime {
 
 rt_status_t enable_realtime_scheduling(rt_sched_param p)
 {
-    // set the priority class on the process
-    int pri_class = (true) ? REALTIME_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
-    if (SetPriorityClass(GetCurrentProcess(), pri_class) == 0)
+    // Windows has no equivalent of POSIX SCHED_FIFO/SCHED_RR. Older GNU Radio
+    // builds promoted the whole process to REALTIME_PRIORITY_CLASS here,
+    // which can starve the USB stack, audio drivers and the desktop itself
+    // and shows up as USB overflows, audio dropouts and launcher hangs.
+    // Never go above HIGH_PRIORITY_CLASS, and never use TIME_CRITICAL threads.
+    if (SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS) == 0)
         return RT_OTHER_ERROR;
 
-    // scale the priority value to the constants
-    int priorities[] = { THREAD_PRIORITY_IDLE,         THREAD_PRIORITY_LOWEST,
-                         THREAD_PRIORITY_BELOW_NORMAL, THREAD_PRIORITY_NORMAL,
-                         THREAD_PRIORITY_ABOVE_NORMAL, THREAD_PRIORITY_HIGHEST,
-                         THREAD_PRIORITY_TIME_CRITICAL };
-    const double priority = double(p.priority) / (s_rt_priority_max - s_rt_priority_min);
-    size_t pri_index = size_t((priority + 1.0) * 6 / 2.0); // -1 -> 0, +1 -> 6
-    pri_index %= sizeof(priorities) / sizeof(*priorities); // range check
+    // Virtual priorities are 0..15 (s_rt_priority_min..s_rt_priority_max).
+    int win_priority;
+    if (p.priority <= 2)
+        win_priority = THREAD_PRIORITY_ABOVE_NORMAL;
+    else if (p.priority <= 6)
+        win_priority = THREAD_PRIORITY_HIGHEST;
+    else
+        win_priority = THREAD_PRIORITY_HIGHEST; // cap: do not use TIME_CRITICAL
 
     // set the thread priority on the thread
-    if (SetThreadPriority(GetCurrentThread(), priorities[pri_index]) == 0)
+    if (SetThreadPriority(GetCurrentThread(), win_priority) == 0)
         return RT_OTHER_ERROR;
     return RT_OK;
 }

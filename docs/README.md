@@ -11,6 +11,8 @@
 | [windows_build/gr_demo/common_modules_check.py](windows_build/gr_demo/common_modules_check.py) | 常用模块冒烟（10 项） |
 | [windows_build/gr_demo/extra_modules_check.py](windows_build/gr_demo/extra_modules_check.py) | 14 个次要模块最小流图（16 项：12 PASS / 4 SKIP） |
 | [portable/portable_package.md](portable/portable_package.md) | 便携包说明：结构、启动方式、中文化范围、原生 UTF-8 路径处理、AI 接入与 skill、验证与边界 |
+| [portable/windows_stability.md](portable/windows_stability.md) | Windows 运行稳定性：Win32 线程/优先级/亲和修复、运行期守护、gr-soapy/SoapyHackRF/libhackrf 补丁、`[Windows]` 配置项、内置 HackRF 与实测数据 |
+| [portable/patches/](portable/patches/) | 第三方补丁：`libhackrf_transfer_count.patch`（在飞传输 4→8）、`soapyhackrf_stability.patch`（重启残留状态/虚假唤醒） |
 | [portable/grctl_cli_v1.md](portable/grctl_cli_v1.md) | `grctl` CLI v1 冻结接口：命令、JSON 信封、错误码、A1–A10 验收判据 |
 | [portable/grctl_mcp_v1.md](portable/grctl_mcp_v1.md) | `grctl-mcp` 外壳 v1 冻结接口：7 个工具 schema、裁剪、错误码、B1–B12 验收判据 |
 | [../portable_launcher/README.md](../portable_launcher/README.md) | 包根原生启动器 `GNU Radio 中文便携版.exe` 的行为与构建（mingw32 / windres，产物双击直接打开中文 GRC） |
@@ -23,4 +25,4 @@
 
 ## English Summary
 
-Documentation index for the independent Windows-native Chinese distribution of GNU Radio 3.10.12: root README (overview + quick start), Windows source-build guide and demo scripts, portable package notes, the native launcher (`portable_launcher/`), the frozen CLI v1 / MCP v1 specifications, and the `skill/gnuradio-portable/` AI skill (SKILL.md plus CLI/MCP/workflow/troubleshooting references). No machine-specific absolute paths are used; placeholders such as `<package_root>` and `<prefix>` should be replaced locally.
+Documentation index for the independent Windows-native Chinese distribution of GNU Radio 3.10.12: root README (overview + quick start), Windows source-build guide and demo scripts, portable package notes, Windows runtime stability & HackRF support (`windows_stability.md`) with third-party patches under `portable/patches/`, the native launcher (`portable_launcher/`), the frozen CLI v1 / MCP v1 specifications, and the `skill/gnuradio-portable/` AI skill (SKILL.md plus CLI/MCP/workflow/troubleshooting references). No machine-specific absolute paths are used; placeholders such as `<package_root>` and `<prefix>` should be replaced locally.

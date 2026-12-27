@@ -18,6 +18,14 @@
 #include <pmt/pmt.h>
 #include <boost/thread.hpp>
 #include <iostream>
+#include <string>
+
+#if defined(_WIN32) || defined(__WIN32__) || defined(WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
 
 namespace gr {
 
@@ -28,8 +36,7 @@ tpb_thread_body::tpb_thread_body(block_sptr block,
 {
     // std::cerr << "tpb_thread_body: " << block << std::endl;
 
-#if defined(_MSC_VER) || defined(__MINGW32__)
-#include <windows.h>
+#if defined(_WIN32) || defined(__WIN32__) || defined(WIN32)
     thread::set_thread_name(GetCurrentThread(),
                             block->name() + std::to_string(block->unique_id()));
 #else
@@ -60,6 +67,22 @@ tpb_thread_body::tpb_thread_body(block_sptr block,
     if (block->thread_priority() > 0) {
         gr::thread::set_thread_priority(d->thread, block->thread_priority());
     }
+#if defined(_WIN32) || defined(__WIN32__) || defined(WIN32)
+    else if (prefs::singleton()->get_bool("Windows", "stability", true)) {
+        // Lift scheduler threads one level above normal so short bursts of
+        // desktop/background activity cannot starve the flowgraph and cause
+        // USB overflows or choppy audio. Configurable through the
+        // [Windows] thread_priority option: above_normal (default), high or
+        // none.
+        const std::string level =
+            prefs::singleton()->get_string("Windows", "thread_priority", "above_normal");
+        if (level == "above_normal") {
+            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+        } else if (level == "high") {
+            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+        }
+    }
+#endif
 
     // make sure our block isn't finished
     block->clear_finished();

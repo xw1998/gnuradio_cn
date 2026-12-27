@@ -1,0 +1,17 @@
+diff --git a/host/libhackrf/src/hackrf.c b/host/libhackrf/src/hackrf.c
+index 2efbfea..12239fb 100644
+--- a/host/libhackrf/src/hackrf.c
++++ b/host/libhackrf/src/hackrf.c
+@@ -143,7 +143,11 @@ typedef enum {
+ 	HACKRF_HW_SYNC_MODE_ON = 1,
+ } hackrf_hw_sync_mode;
+ 
+-#define TRANSFER_COUNT        4
++/* 8 in-flight transfers instead of upstream's 4: at 20 Msps each 256 KiB
++ * transfer only contains 6.5 ms of samples, so 4 transfers leave just 26 ms
++ * of slack against OS scheduling hiccups (USB overflows on Windows).
++ * 8 transfers double that slack at the cost of 2 MiB of RAM. */
++#define TRANSFER_COUNT        8
+ #define TRANSFER_BUFFER_SIZE  262144
+ #define USB_MAX_SERIAL_LENGTH 32
+ 

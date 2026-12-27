@@ -12,6 +12,7 @@
 #include <gnuradio/thread/thread.h>
 #include <spdlog/fmt/fmt.h>
 #include <stdexcept>
+#include <string>
 
 /* Platform detection & Platform-specific includes */
 #if defined(_WIN32) || defined(__WIN32__) || defined(WIN32)
@@ -54,6 +55,54 @@ gr_thread_t get_current_thread_id()
     return -1;
 #endif
 }
+
+#if defined(__GR_TARGET_WIN__)
+namespace {
+
+/*!
+ * Windows thread priority mapping.
+ *
+ * GNU Radio block code uses the POSIX sched_priority scale (0..99, larger
+ * numbers mean higher priority). Windows only has seven thread priority
+ * levels relative to the priority class, so map the POSIX scale onto those
+ * levels. TIME_CRITICAL is deliberately never returned: a single run-away
+ * DSP block must not be able to starve the USB stack, audio drivers or the
+ * desktop.
+ */
+int win_priority_from_gr(int priority)
+{
+    if (priority <= 0)
+        return THREAD_PRIORITY_BELOW_NORMAL;
+    if (priority < 20)
+        return THREAD_PRIORITY_BELOW_NORMAL;
+    if (priority < 40)
+        return THREAD_PRIORITY_NORMAL;
+    if (priority < 60)
+        return THREAD_PRIORITY_ABOVE_NORMAL;
+    return THREAD_PRIORITY_HIGHEST;
+}
+
+typedef HRESULT(WINAPI* set_thread_description_fn)(HANDLE, PCWSTR);
+
+/*!
+ * SetThreadDescription is available since Windows 10 1607. Resolve it
+ * dynamically so the runtime still loads on older Windows versions and with
+ * MinGW toolchains that do not import it.
+ */
+set_thread_description_fn get_set_thread_description()
+{
+    static set_thread_description_fn fn = []() -> set_thread_description_fn {
+        HMODULE kernel32 = GetModuleHandleW(L"kernel32.dll");
+        if (!kernel32)
+            return nullptr;
+        return reinterpret_cast<set_thread_description_fn>(
+            reinterpret_cast<void*>(GetProcAddress(kernel32, "SetThreadDescription")));
+    }();
+    return fn;
+}
+
+} // namespace
+#endif
 
 void thread_bind_to_processor(int n)
 {
@@ -106,8 +155,11 @@ void thread_bind_to_processor(gr_thread_t thread, const std::vector<int>& mask)
     }
 #elif defined(__GR_TARGET_WIN__)
     DWORD_PTR dword_mask = 0;
+    constexpr int max_bits = int(sizeof(DWORD_PTR) * 8);
     for (const auto& entry : mask) {
-        dword_mask |= (1 << (entry));
+        if (entry >= 0 && entry < max_bits) {
+            dword_mask |= (DWORD_PTR(1) << entry);
+        }
     }
 
     DWORD_PTR ret = SetThreadAffinityMask(thread, dword_mask);
@@ -154,8 +206,16 @@ void thread_unbind(gr_thread_t thread)
         throw std::runtime_error(msg);
     }
 #elif defined(__GR_TARGET_WIN__)
-    DWORD_PTR dword_mask = sizeof(DWORD_PTR) - 1;
-    DWORD_PTR ret = SetThreadAffinityMask(thread, dword_mask);
+    // Use the full process affinity mask. The old code passed
+    // sizeof(DWORD_PTR) - 1 (i.e. 7 on 64-bit Windows), which silently pinned
+    // the thread to cores 0..2 instead of unbinding it.
+    DWORD_PTR process_mask = 0;
+    DWORD_PTR system_mask = 0;
+    if (!GetProcessAffinityMask(GetCurrentProcess(), &process_mask, &system_mask) ||
+        process_mask == 0) {
+        process_mask = ~DWORD_PTR(0);
+    }
+    DWORD_PTR ret = SetThreadAffinityMask(thread, process_mask);
     if (ret == 0) {
         auto msg = fmt::format("thread_unbind failed with error: {}", GetLastError());
         thread_logger().error(msg);
@@ -177,6 +237,15 @@ int thread_priority(gr_thread_t thread)
     ret = pthread_getschedparam(thread, &policy, &param);
     priority = param.sched_priority;
     return (ret == 0) ? priority : ret;
+#elif defined(__GR_TARGET_WIN__)
+    // Returns the native Windows thread priority (-15..15, larger is higher).
+    int priority = GetThreadPriority(thread);
+    if (priority == THREAD_PRIORITY_ERROR_RETURN) {
+        thread_logger().error(
+            "thread_priority: GetThreadPriority failed with error {}", GetLastError());
+        return -1;
+    }
+    return priority;
 #else
     thread_logger().error(
         "function {}{} not implemented on this platform", __func__, "(gr_thread_t)");
@@ -202,6 +271,14 @@ int set_thread_priority(gr_thread_t thread, int priority)
             "set_thread_priority: pthread_setschedparam failed with return code {}", ret);
     }
     return ret;
+#elif defined(__GR_TARGET_WIN__)
+    int win_priority = win_priority_from_gr(priority);
+    if (!SetThreadPriority(thread, win_priority)) {
+        thread_logger().error("set_thread_priority: SetThreadPriority failed with error {}",
+                              GetLastError());
+        return -1;
+    }
+    return 0;
 #else
     thread_logger().error(
         "function {}{} not implemented on this platform", __func__, "(gr_thread_t, int)");
@@ -264,7 +341,22 @@ void set_thread_name(gr_thread_t thread, std::string name)
                           __func__,
                           "(gr_thread_t, string)");
 #endif
-#elif defined(__GR_TARGET_WIN__) && (!defined(__MINGW32__))
+#elif defined(__GR_TARGET_WIN__)
+    // Windows 10 1607+: SetThreadDescription gives debuggers and Process
+    // Explorer a readable name. Older builds fall back to the legacy
+    // RaiseException mechanism (MSVC only; MinGW has no SEH __try syntax),
+    // and if neither is available naming simply becomes a no-op instead of
+    // logging an error on every block thread start.
+    if (auto set_description = get_set_thread_description()) {
+        int wlen = MultiByteToWideChar(CP_UTF8, 0, name.c_str(), -1, nullptr, 0);
+        if (wlen > 0) {
+            std::wstring wname(static_cast<size_t>(wlen), L'\0');
+            MultiByteToWideChar(CP_UTF8, 0, name.c_str(), -1, &wname[0], wlen);
+            set_description(thread, wname.c_str());
+            return;
+        }
+    }
+#if defined(_MSC_VER)
 #pragma pack(push, 8)
     struct threadname_info {
         DWORD dwType;     // Must be 0x1000
@@ -284,12 +376,6 @@ void set_thread_name(gr_thread_t thread, std::string name)
     info.szName = name.c_str();
     info.dwThreadID = dwThreadId;
     info.dwFlags = 0;
-    /* The following is what I'd consider a dirty hack – but this is targeting windows,
-     * after all. We use the microsoft `__try` construct, because that's the only WIN32
-     * way. However, that's not compatible with functions that actually do RAII… so,
-     * incompatible with C++. (this is still a C++ API.) So, put `try__` in anonymous
-     * lambda, move on, wonder why, and then decide to not cry over spilt design choices.
-     */
     [&info]() {
         __try {
             constexpr DWORD SET_THREAD_NAME_EXCEPTION = 0x406D1388;
@@ -300,6 +386,7 @@ void set_thread_name(gr_thread_t thread, std::string name)
         } __except (EXCEPTION_EXECUTE_HANDLER) {
         }
     }();
+#endif
 #else
     thread_logger().error("function {}{} not implemented on this platform",
                           __func__,

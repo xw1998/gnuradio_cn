@@ -46,7 +46,8 @@ source_impl::source_impl(const std::string& device,
                  tune_args,
                  other_settings),
       _add_tag(false),
-      _has_hardware_time(this->has_hardware_time(""))
+      _has_hardware_time(this->has_hardware_time("")),
+      _last_overflow_print(std::chrono::steady_clock::time_point::min())
 {
 }
 
@@ -88,6 +89,9 @@ int source_impl::general_work(int noutput_items,
     int nout = 0;
 
     for (;;) {
+        // Reset per-call status: flags/time_ns are outputs of readStream.
+        flags = 0;
+        time_ns = -1;
 
         // No command handlers while reading
         int result;
@@ -126,10 +130,18 @@ int source_impl::general_work(int noutput_items,
         switch (result) {
 
         // Retry on overflow. Data has been lost.
-        case SOAPY_SDR_OVERFLOW:
+        case SOAPY_SDR_OVERFLOW: {
             _add_tag = true;
-            std::cerr << "sO" << std::flush;
+            // Report "sO" at most once per second: a continuous overflow
+            // would otherwise flood stderr (and on Windows a flushed write
+            // per event can make the stall worse).
+            const auto now = std::chrono::steady_clock::now();
+            if (now - _last_overflow_print >= std::chrono::seconds(1)) {
+                _last_overflow_print = now;
+                std::cerr << "sO" << std::flush;
+            }
             continue;
+        }
 
         // Yield back to scheduler on timeout.
         case SOAPY_SDR_TIMEOUT:

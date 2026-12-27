@@ -23,6 +23,9 @@ namespace gr {
 class GR_RUNTIME_API scheduler_tpb : public scheduler
 {
     gr::thread::thread_group d_threads;
+#if defined(_WIN32) || defined(__WIN32__) || defined(WIN32)
+    bool d_win_stability_held = false;
+#endif
 
 protected:
     /*!

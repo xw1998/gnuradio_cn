@@ -11,6 +11,8 @@
 - **全量模块中文化**：582 个 GRC 块的中文标题 / 分类 / 文档 / 参数标签 / option_labels / 230 个示例 `.grc` 的标题与描述全部中文化；GRC Qt 界面全中文——菜单/工具栏、模块库、变量编辑器、示例浏览器、OOT 浏览器、Wiki 标签页、**首选项（设置参数）**、**模块属性对话框（参数分组标签页与类型标注）**、**控制台/日志输出框（中文日志级别）**、错误与警告对话框、关于/帮助/保存提示框，以及 core 层校验错误消息（`zh_CN/LC_MESSAGES/grc.mo` 155 条目，源码 `_()` key 全命中）。
 - **Windows 原生、解压即用**：便携包自带 Python 3.14、Qt5/PyQt5、GTK、所有 195 个运行时 DLL 与 582 个块，不依赖 MSYS2、系统 Python、系统 Qt，也不写注册表；**任意路径（含中文与空格）原生运行**——GNU Radio 运行库已改为按 UTF-8 处理环境变量与文件路径，不建 ASCII 联接、不写 `%PUBLIC%`。
 - **功能完整**：所有模块均可导入，GRC（Qt/GTK）可用；硬件相关模块（audio / iio / soapy / uhd / video_sdl）按是否有设备决定实际运行或给出明确原因。
+- **Windows 运行稳定性**：修复 MinGW 下 `set_thread_name` 刷错、线程优先级与 CPU 亲和掩码、实时调度误抬到 `REALTIME_PRIORITY_CLASS`；流图运行期间启用带引用计数的守护（1 ms 定时器分辨率、关 EcoQoS、进程/线程优先级提升，停止后还原，可在 `config.conf` 关闭）；gr-soapy 重置状态并限流 `sO`；SoapyHackRF 修复重启残留状态与虚假唤醒；libhackrf 在飞传输翻倍到 8。详见 `docs/portable/windows_stability.md`。
+- **内置 HackRF 支持**：便携包自带 libhackrf（含稳定性补丁）、`hackrf_info/sweep/transfer` 命令行与 SoapyHackRF 模块，GRC 中直接使用「Soapy HackRF 输入」块；Windows 下需用 WinUSB 驱动绑定设备（如 Zadig）。20 Msps + CPU 负载实测 min 输出比 0.9997、无溢出。
 - **`grctl`（CLI JSON 内核）**：所有能力（查块、建图、改图、校验、生成、后台运行、日志、vector_sink 采样）都是子命令，stdout 恰为一个 JSON 对象，错误码冻结；37 项验收全绿。
 - **`grctl-mcp`（MCP 外壳）**：纯标准库 stdio JSON-RPC 2.0，固定 7 个工具（`gr_info / gr_blocks_search / gr_block_show / gr_graph / gr_run / gr_run_log / gr_tap`），超长响应会写入文件并返回不超过上限的 JSON `preview` 信封；54 项验收全绿。
 - **AI 技能文件夹**：`skill/gnuradio-portable/`（仓库根与便携包根各一份）——`SKILL.md` + `references/`（CLI、MCP、端到端示例、排错），教 AI 客户端正确使用 `grctl` 与 `grctl-mcp`。
@@ -103,6 +105,8 @@ docs/README.md                           文档索引（中英）
 docs/windows_build/gnuradio_windows_guide.md  Windows 源码构建、验证与踩坑记录
 docs/windows_build/gr_demo/              常用模块 / 次要模块验证脚本
 docs/portable/portable_package.md        中文便携包说明（结构、中文化范围、已知边界）
+docs/portable/windows_stability.md      Windows 运行稳定性（根因、修复、配置项、HackRF 支持、实测数据）
+docs/portable/patches/                  第三方补丁（libhackrf 在飞传输数、SoapyHackRF 重启与等待修复）
 docs/portable/grctl_cli_v1.md            grctl CLI v1 冻结接口与验收判据
 docs/portable/grctl_mcp_v1.md            grctl-mcp v1 冻结接口与验收判据
 portable_launcher/                       原生启动器源码（launcher.c / 图标 / 清单 / 版本资源；产出包根 exe）
@@ -124,6 +128,7 @@ skill/gnuradio-portable/                 AI 技能文件夹（SKILL.md + referen
 | 便携包 `grctl` 验收 A1–A10 | 37 PASS / 0 FAIL（最终改动后在 stage 复跑；中文+空格解压路径见 `docs/portable/portable_package.md` §6） |
 | 便携包双击即用（`GNU Radio 中文便携版.exe`） | 模拟双击在中文+空格路径直接打开中文 GRC（Qt）：进程存活，窗口标题「GNU Radio 流程图编辑器（GRC 中文版）」（不含呼号）；无控制台窗口、不依赖任何脚本 |
 | 便携包 `grctl-mcp` 验收 B1–B12 | 54 PASS / 0 FAIL（同上） |
+| Windows 稳定性（HackRF One 实测） | 20 Msps 空闲 30 s min 0.9996 / 负载 15 s min 0.9997 / 长跑 60 s + 4 忙等 min 0.9996，`sO=0`；启停 16 次无挂死，停止后进程优先级恢复；`set_thread_name` 错误刷屏消除（`docs/portable/windows_stability.md` §6） |
 | 原生 UTF-8 路径改造（中文+空格路径副本，无任何联接） | PASS：`import gnuradio`、中文文件名 `file_source`/`file_sink` 读写、GRC Qt 离屏 30 s 存活、`grctl info` 返回原生中文 `blocks_dir` |
 | `grctl` 全流程冒烟（中文+空格路径） | PASS：info / blocks list(中文关键词) / show / graph new+add+connect+validate+generate / run start --tap / wait / tap / log / status |
 | AI 可用性检查 | 未知块 key 报相近 key 与检索提示（`difflib`）；参数写错列出可用参数 id；`grctl --help` 末尾给出 9 步典型流程；MCP `instructions` 给出典型流程与限制 |
@@ -138,7 +143,8 @@ skill/gnuradio-portable/                 AI 技能文件夹（SKILL.md + referen
 - `grctl` 的 `run start` 只支持 `generate_options: no_gui` 的图；tap 只支持 `blocks_vector_sink_x`；长跑建议用 file sink 写文件。
 - 旧版 `%PUBLIC%\GNU_Radio_3.10.12_Portable` 目录联接已废弃；如存在可手动删除。旧辅助脚本 `portable_root.py` 不再随 zip 分发。
 - `grctl-mcp` v1 只做 stdio + tools，不支持 HTTP/SSE、resources/prompts；每次调用起一个 CLI 子进程，首次加载 GRC 约 1 秒。
-- 硬件收发依赖真实设备与驱动（UHD / SoapySDR / IIO / PortAudio 等）；无设备时对应模块可导入、可建图，但运行会失败或在日志中说明原因。
+- 硬件收发依赖真实设备与驱动（UHD / SoapySDR / IIO / PortAudio 等）；无设备时对应模块可导入、可建图，但运行会失败或在日志中说明原因。HackRF One 已内置 libhackrf/SoapyHackRF，仅需在 Windows 上绑定 WinUSB 驱动（如 Zadig）。
+- 稳定性守护不能突破 USB 2.0 物理带宽；Windows 的 USB 选择性暂停 / 电源计划需用户自行调整（见 `docs/portable/windows_stability.md` §7）。
 - 中文化保留技术符号原文（QPSK/64QAM、公式、代码片段、URL 等）。
 
 ## 许可证
@@ -147,4 +153,4 @@ GNU Radio 及其衍生修改遵循 GPLv3，详见 `COPYING`；第三方组件遵
 
 ## English Summary
 
-This repository is an independent, modified Windows-native Chinese distribution of GNU Radio 3.10.12.0 (not an upstream mirror). It provides: full Chinese localization of all 582 GRC blocks, block documentation, labels, examples and GRC UI; a self-contained portable package with bundled Python/Qt/GTK and all runtime DLLs that runs from any path (including non-ASCII and spaces) natively without touching the system or creating ASCII junction aliases (GNU Radio runtime patched for UTF-8 environment variables and wide-character file paths); a JSON-only `grctl` CLI kernel covering block discovery, `.grc` editing, validation/code generation, background flowgraph sessions, logs and vector_sink tapping; a stdlib-only stdio MCP server (`grctl-mcp`) exposing 7 fixed tools with size-capped responses; and an AgentSkills-format `skill/gnuradio-portable/` folder (SKILL.md + CLI/MCP/workflow/troubleshooting references) that teaches AI clients to use the package. Acceptance results: source build 1533/1533 targets; ctest 265/266 (one deterministic tolerance-edge failure in `qa_fastnoise`); module smoke 10/10 and 12 PASS / 4 SKIP; portable probe/flow/blocks OK; `grctl` 37/37 and `grctl-mcp` 54/54 (re-run on the stage after the final AI-usability changes, plus a fresh Chinese+space zip extraction). Author: BA4VIL (amateur radio callsign). Documentation lives under `docs/` (Windows source-build guide and portable/CLI/MCP specifications). Licensed under GPLv3 (`COPYING`).
+This repository is an independent, modified Windows-native Chinese distribution of GNU Radio 3.10.12.0 (not an upstream mirror). It provides: full Chinese localization of all 582 GRC blocks, block documentation, labels, examples and GRC UI; a self-contained portable package with bundled Python/Qt/GTK and all runtime DLLs that runs from any path (including non-ASCII and spaces) natively without touching the system or creating ASCII junction aliases (GNU Radio runtime patched for UTF-8 environment variables and wide-character file paths); a JSON-only `grctl` CLI kernel covering block discovery, `.grc` editing, validation/code generation, background flowgraph sessions, logs and vector_sink tapping; a stdlib-only stdio MCP server (`grctl-mcp`) exposing 7 fixed tools with size-capped responses; and an AgentSkills-format `skill/gnuradio-portable/` folder (SKILL.md + CLI/MCP/workflow/troubleshooting references) that teaches AI clients to use the package. Acceptance results: source build 1533/1533 targets; ctest 265/266 (one deterministic tolerance-edge failure in `qa_fastnoise`); module smoke 10/10 and 12 PASS / 4 SKIP; portable probe/flow/blocks OK; `grctl` 37/37 and `grctl-mcp` 54/54 (re-run on the stage after the final AI-usability changes, plus a fresh Chinese+space zip extraction). It also bundles HackRF support (patched libhackrf with 8 in-flight USB transfers, hackrf_info/sweep/transfer CLI tools, patched SoapyHackRF and gr-soapy) and includes Windows stability fixes: working thread naming/priority/affinity on MinGW, no RT-priority promotion, a reference-counted runtime guard (1 ms timer resolution, EcoQoS opt-out, priority lift restored on stop, configurable under `[Windows]` in `config.conf`), and overflow-print rate limiting. Measured with a HackRF One at 20 Msps: min output ratio 0.9996–0.9997 under idle/load/60 s soak with zero overflows, 16 start/stop cycles clean. Author: BA4VIL (amateur radio callsign). Documentation lives under `docs/` (Windows source-build guide and portable/CLI/MCP specifications). Licensed under GPLv3 (`COPYING`).
