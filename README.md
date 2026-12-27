@@ -1,0 +1,119 @@
+# GNU Radio 3.10.12 · Windows 原生中文便携版
+
+独立修改与发行项目：基于 GNU Radio 3.10.12.0 源码与运行时，面向 Windows 10/11 提供**全量中文化、解压即用、不改系统环境**的安装包，并提供面向脚本 / AI 客户端的 `grctl` CLI 与 `grctl-mcp`（MCP）接入层。
+
+> 说明：本仓库**不是**上游官方 GNU Radio 仓库的镜像，也不是简单 fork；上游源码树保留用于从源码构建与二次开发，发行形态与上游不同。原项目版权与许可证见 `COPYING`（GPLv3）。
+
+## 功能特性
+
+- **全量模块中文化**：582 个 GRC 块的中文标题 / 分类 / 文档 / 参数标签 / option_labels / 230 个示例 `.grc` 的标题与描述、GRC 界面菜单与对话框 gettext 译文全部中文化。
+- **Windows 原生、解压即用**：便携包自带 Python 3.14、Qt5/PyQt5、GTK、所有 195 个运行时 DLL 与 582 个块，不依赖 MSYS2、系统 Python、系统 Qt，也不写注册表；任意路径（含中文与空格）可运行。
+- **功能完整**：所有模块均可导入，GRC（Qt/GTK）可用；硬件相关模块（audio / iio / soapy / uhd / video_sdl）按是否有设备决定实际运行或给出明确原因。
+- **`grctl`（CLI JSON 内核）**：所有能力（查块、建图、改图、校验、生成、后台运行、日志、vector_sink 采样）都是子命令，stdout 恰为一个 JSON 对象，错误码冻结；37 项验收全绿。
+- **`grctl-mcp`（MCP 外壳）**：纯标准库 stdio JSON-RPC 2.0，固定 7 个工具（`gr_info / gr_blocks_search / gr_block_show / gr_graph / gr_run / gr_run_log / gr_tap`），超长响应会写入文件并返回不超过上限的 JSON `preview` 信封；54 项验收全绿。
+- **源码可改可验**：提供 Windows 源码构建、增量编译、安装、验证闭环说明与实测踩坑记录。
+
+## 快速开始
+
+### 1. 使用便携包（推荐）
+
+1. 解压 `GNU Radio 3.10.12 中文便携版.zip` 到任意目录（支持中文与空格路径）。
+2. 双击包根 `启动 GRC (Qt).cmd`（推荐）或 `启动 GRC (GTK).cmd` 启动中文 GRC。
+3. 需要命令行 Python 时用 `Python 交互环境.cmd`（可拖 `.py` 脚本运行）。
+4. 非 ASCII 路径首次启动时，会在 `%PUBLIC%\GNU_Radio_3.10.12_Portable\root` 建立 ASCII 目录联接别名并在 `target.txt` 记录目标；移动包后再次启动会自动重指向。
+
+便携包结构：
+
+```
+GNU Radio 3.10.12 中文便携版/
+  启动 GRC (Qt).cmd / 启动 GRC (GTK).cmd
+  Python 交互环境.cmd
+  grctl.cmd          CLI 入口（单个 JSON 输出）
+  grctl_mcp.cmd      MCP 外壳入口（stdio JSON-RPC 2.0）
+  grctl/             接入层源码副本
+  setenv.cmd         环境初始化（相对路径推导）
+  bin/ lib/ share/ etc/ include/ plugins/ home/
+  使用说明.txt
+```
+
+### 2. `grctl` CLI 示例
+
+在包根或任意工作目录调用 `<包根>\grctl.cmd`：
+
+```text
+grctl.cmd info
+grctl.cmd blocks list --search 加法 --limit 5
+grctl.cmd blocks show blocks_add_xx --section params
+grctl.cmd graph new demo.grc --id demo --title "演示"
+grctl.cmd graph add demo.grc --key variable --name samp_rate --param value=32000
+grctl.cmd graph validate demo.grc
+grctl.cmd graph generate demo.grc
+grctl.cmd run start demo.grc
+grctl.cmd run status <session>
+grctl.cmd run stop <session>
+```
+
+所有命令 stdout 为单个 JSON：成功 `{"ok":true,...}`；失败 `{"ok":false,"error":{"code","message","details"}}`。错误码：`USAGE / NOT_FOUND / INVALID_PARAM / INVALID_BLOCK / COMPILE_ERROR / UNSUPPORTED / RUN_FAILED / INVALID_TAP / INTERNAL`。
+
+### 3. MCP 客户端配置
+
+```json
+{
+  "mcpServers": {
+    "gnuradio": {
+      "command": "<解压后的包根>\\grctl_mcp.cmd",
+      "args": [],
+      "cwd": "<项目工作目录>"
+    }
+  }
+}
+```
+
+`cwd` 是相对路径与会话状态目录（默认 `<cwd>\.grctl`）的基准。环境变量可按需设置：`GRCTL_STATE_DIR`、`GRCTL_MCP_MAX_BYTES`（默认 49152）、`GRCTL_MCP_CALL_TIMEOUT`（默认 120 s）、`GRCTL_MCP_CMD`。
+
+## 仓库目录
+
+```
+README.md                                本文件
+COPYING                                  许可证（GPLv3）
+docs/README.md                           文档索引（中英）
+docs/windows_build/gnuradio_windows_guide.md  Windows 源码构建、验证与踩坑记录
+docs/windows_build/gr_demo/              常用模块 / 次要模块验证脚本
+docs/portable/portable_package.md        中文便携包说明（结构、中文化范围、已知边界）
+docs/portable/grctl_cli_v1.md            grctl CLI v1 冻结接口与验收判据
+docs/portable/grctl_mcp_v1.md            grctl-mcp v1 冻结接口与验收判据
+（其余为 GNU Radio 3.10.12 源码树，可用于从源码构建）
+```
+
+发行便携包（约 235 MB）不放进 Git 仓库；仓库保存源码、构建/验证脚本与全部文档。
+
+## 验证摘要
+
+| 项目 | 结果 |
+| --- | --- |
+| Windows 源码构建（MSYS2 UCRT64，Ninja，Release） | 1533/1533 目标，0 错误 |
+| 源码构建 ctest 全量 | 265/266 通过；唯一失败 `qa_fastnoise` 为固定种子统计涨落踩容差边界（确定性、重跑一致，非构建缺陷） |
+| 常用模块例程 10 项 | 10 PASS |
+| 次要模块最小流图 16 项 | 12 PASS / 4 SKIP（硬件或未编入）/ 0 FAIL |
+| 中文便携包 Python 探测 + 流图 + 块冒烟 | PROBE_OK / FLOW_OK / BLOCKS_OK（8/8） |
+| 便携包 `grctl` 验收 A1–A10 | 37 PASS / 0 FAIL |
+| 便携包 `grctl-mcp` 验收 B1–B12 | 54 PASS / 0 FAIL |
+
+以上结果在源码构建环境、stage 目录与 zip 解压后的中文+空格路径上均复测通过。
+
+## 已知限制
+
+- 便携包首次启动会现场编译 Python 字节码（zip 排除 `__pycache__`），首次导入略慢，之后正常。
+- 源码构建只覆盖 MSYS2 UCRT64 工具链；无 MinGW32 / MSVC / clang-cl 配置。
+- `grctl` 的 `run start` 只支持 `generate_options: no_gui` 的图；tap 只支持 `blocks_vector_sink_x`；长跑建议用 file sink 写文件。
+- `grctl-mcp` v1 只做 stdio + tools，不支持 HTTP/SSE、resources/prompts；每次调用起一个 CLI 子进程，首次加载 GRC 约 1 秒。
+- 硬件收发依赖真实设备与驱动（UHD / SoapySDR / IIO / PortAudio 等）；无设备时对应模块可导入、可建图，但运行会失败或在日志中说明原因。
+- 中文化保留技术符号原文（QPSK/64QAM、公式、代码片段、URL 等）。
+
+## 许可证
+
+GNU Radio 及其衍生修改遵循 GPLv3，详见 `COPYING`；第三方组件遵循各自许可证。
+
+## English Summary
+
+This repository is an independent, modified Windows-native Chinese distribution of GNU Radio 3.10.12.0 (not an upstream mirror). It provides: full Chinese localization of all 582 GRC blocks, block documentation, labels, examples and GRC UI; a self-contained portable package with bundled Python/Qt/GTK and all runtime DLLs that runs from any path (including non-ASCII and spaces) without touching the system; a JSON-only `grctl` CLI kernel covering block discovery, `.grc` editing, validation/code generation, background flowgraph sessions, logs and vector_sink tapping; and a stdlib-only stdio MCP server (`grctl-mcp`) exposing 7 fixed tools with size-capped responses. Acceptance results: source build 1533/1533 targets; ctest 265/266 (one deterministic tolerance-edge failure in `qa_fastnoise`); module smoke 10/10 and 12 PASS / 4 SKIP; portable probe/flow/blocks OK; `grctl` 37/37 and `grctl-mcp` 54/54. Documentation lives under `docs/` (Windows source-build guide and portable/CLI/MCP specifications). Licensed under GPLv3 (`COPYING`).

@@ -1,0 +1,22 @@
+# 文档索引
+
+本仓库文档描述 **GNU Radio 3.10.12 Windows 原生中文便携版** 项目（独立修改发行，非上游镜像）。
+
+| 文档 | 内容 |
+| --- | --- |
+| [../README.md](../README.md) | 项目总览、功能、快速开始、验证摘要、已知限制（中文 + English Summary） |
+| [windows_build/gnuradio_windows_guide.md](windows_build/gnuradio_windows_guide.md) | Windows 源码构建：MSYS2 UCRT64 配置、编译、安装、验证闭环；4 个实测坑；ctest 与例程结果 |
+| [windows_build/gr_demo/common_modules_check.py](windows_build/gr_demo/common_modules_check.py) | 常用模块冒烟（10 项） |
+| [windows_build/gr_demo/extra_modules_check.py](windows_build/gr_demo/extra_modules_check.py) | 14 个次要模块最小流图（16 项：12 PASS / 4 SKIP） |
+| [portable/portable_package.md](portable/portable_package.md) | 便携包说明：结构、启动方式、中文化范围、非 ASCII 路径处理、验证与边界 |
+| [portable/grctl_cli_v1.md](portable/grctl_cli_v1.md) | `grctl` CLI v1 冻结接口：命令、JSON 信封、错误码、A1–A10 验收判据 |
+| [portable/grctl_mcp_v1.md](portable/grctl_mcp_v1.md) | `grctl-mcp` 外壳 v1 冻结接口：7 个工具 schema、裁剪、错误码、B1–B12 验收判据 |
+
+说明：
+- 上游 GNU Radio 原有的 Sphinx 文档位于 `docs/sphinx/`、`docs/doxygen/` 等目录，未做改动。
+- 上述文档不包含任何本机绝对路径；命令中的 `<包根>`、`<prefix>`、`<ascii-src>` 等为占位符，按实际位置替换。
+- 中文文档均附 English Summary。
+
+## English Summary
+
+Documentation index for the independent Windows-native Chinese distribution of GNU Radio 3.10.12: root README (overview + quick start), Windows source-build guide and demo scripts, portable package notes, and the frozen CLI v1 / MCP v1 specifications. No machine-specific absolute paths are used; placeholders such as `<package_root>` and `<prefix>` should be replaced locally.
