@@ -25,7 +25,8 @@ GNU Radio 3.10.12 中文便携版/
 ## 2. 启动与路径
 
 - `setenv.cmd` 用 `GRROOT=%~dp0` 推导全部路径，设 `PYTHONHOME=%GRROOT%`、`GR_PREFIX=%GRROOT%`、`GRC_BLOCKS_PATH`、`HOME/XDG_*`、`TMP/TEMP=%GRROOT%\home\tmp`。
-- **非 ASCII（中文）安装路径**：MinGW libstdc++ 在 classic "C" locale 下窄字符串转宽字符失败，导致 `libgnuradio-runtime.dll` 的 DllMain 抛异常 → `DLL load failed while importing gr_python`。处理方式：`etc/portable_root.py` 在 `setenv.cmd` 启动时被包内 Python 调用——若 `GRROOT` 全 ASCII 原样返回；否则在 `%PUBLIC%\GNU_Radio_3.10.12_Portable\root` 建立指向包目录的目录联接（`_winapi.CreateJunction`，无需管理员），记录目标到 `target.txt`，所有环境变量改用 ASCII 别名；移动包后再次启动会检测到目标不一致并重建联接。
+- **非 ASCII（中文）安装路径**：MinGW libstdc++ 在 classic "C" locale 下窄字符串转宽字符失败，导致 `libgnuradio-runtime.dll` 的 DllMain 抛异常 → `DLL load failed while importing gr_python`。处理方式：`etc/portable_root.py` 在 `setenv.cmd` 启动时被包内 Python 调用——若 `GRROOT` 全 ASCII 原样返回；否则在 `%PUBLIC%\GNU_Radio_3.10.12_Portable\root` 建立指向包目录的目录联接（`_winapi.CreateJunction`，无需管理员），并在同目录 `target.txt` 记录当前目标；所有环境变量改用 ASCII 别名。每次启动用 `os.readlink` 校验联接实际指向（按 `normcase(normpath)` 规范化比较，忽略斜杠方向与大小写）——一致则直接复用；移动包、重新解压或 `target.txt` 丢失会自动删除旧联接并重指、更新 `target.txt`。若 `%PUBLIC%` 本身含非 ASCII 字符，退回系统 `C:\Users\Public`（联接基路径也需全 ASCII）。
+- 包内 Python 3.14（MSYS2 UCRT 构建）的 `os.path.normpath` 输出正斜杠（`os.path.sep == '/'`），所以 `target.txt` 中路径为正斜杠；联接目标由系统返回反斜杠，比较前统一规范化。
 - `setenv.cmd` 里 `for /f` 调用带引号的命令必须写 `call "..."`，否则 cmd 会吃掉首尾引号。
 
 ## 3. 中文化范围
@@ -59,6 +60,9 @@ GNU Radio 3.10.12 中文便携版/
 | 跨模块冒烟 8 项 | BLOCKS_OK：analog/channels/fft/dtv/wavelet/vocoder/pdu/filter |
 | GRC Qt / GTK 离屏启动 | GRC_ALIVE（15 s 存活；日志 block paths 指向包内 ASCII 别名 `share/gnuradio/grc/blocks`） |
 | 中文化后重打 zip 复测（中文+空格新路径） | PROBE_OK、FLOW_OK、BLOCKS_OK（8/8）、GRC Platform `BLOCKS 582 / ERR_MSGS 0`；GRC_ALIVE ×2 |
+| 解压即用入口（新 zip 解压到中文+空格路径） | 首次启动（独立 ASCII `PUBLIC`）建 `GNU_Radio_3.10.12_Portable\root` 联接并写 `target.txt`；`Python 交互环境.cmd` 拖入 `.py` 运行输出 OK_PY、交互 REPL 输出 REPL_OK；GRC Qt / GTK 离屏存活（30 s+，GTK 日志含中文 GRC banner）；`grctl.cmd info` 经别名返回 `ok:true` |
+| 移动包后重指向 | 包改名到新路径后启动：联接自动指向新目标、`target.txt` 更新、`grctl` 与 GRC Qt 正常；再次启动复用同一联接（`stat` inode/ctime 不变） |
+| GRC Qt 真实窗口 | 正常 GUI 启动 30 s 存活且出现窗口标题「GNU Radio 流程图编辑器（GRC 中文版）」 |
 | `grctl` A1–A10 | 37 PASS / 0 FAIL（stage 与解压路径各一次） |
 | `grctl-mcp` B1–B12 | 54 PASS / 0 FAIL（stage 与解压路径各一次） |
 
@@ -72,4 +76,4 @@ GNU Radio 3.10.12 中文便携版/
 
 ## 8. English Summary
 
-The portable distribution is a self-contained Windows folder (about 235 MB zipped, ~875 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, via an ASCII directory-junction alias under `%PUBLIC%` managed by `etc/portable_root.py`. It includes a JSON-only `grctl` CLI kernel and a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools). Verified: PROBE_OK / FLOW_OK / BLOCKS_OK, GRC Qt and GTK offscreen alive, `grctl` 37/37 and `grctl-mcp` 54/54 on both stage and a fresh Chinese+space extraction path.
+The portable distribution is a self-contained Windows folder (about 235 MB zipped, ~875 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, via an ASCII directory-junction alias under `%PUBLIC%` managed by `etc/portable_root.py`. It includes a JSON-only `grctl` CLI kernel and a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools). Verified: PROBE_OK / FLOW_OK / BLOCKS_OK, GRC Qt and GTK offscreen alive, `grctl` 37/37 and `grctl-mcp` 54/54 on both stage and a fresh Chinese+space extraction path. The extraction-ready entry points were also tested end to end on a fresh extraction of the zip in a Chinese+space path: dropped .py script and REPL via `Python 交互环境.cmd`, GRC Qt/GTK launchers (including a real Qt window title), junction creation under an isolated ASCII `PUBLIC`, and automatic junction repointing plus `target.txt` update after moving the package.

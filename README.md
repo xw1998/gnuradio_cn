@@ -2,6 +2,8 @@
 
 独立修改与发行项目：基于 GNU Radio 3.10.12.0 源码与运行时，面向 Windows 10/11 提供**全量中文化、解压即用、不改系统环境**的安装包，并提供面向脚本 / AI 客户端的 `grctl` CLI 与 `grctl-mcp`（MCP）接入层。
 
+作者：BA4VIL（业余无线电呼号）。
+
 > 说明：本仓库**不是**上游官方 GNU Radio 仓库的镜像，也不是简单 fork；上游源码树保留用于从源码构建与二次开发，发行形态与上游不同。原项目版权与许可证见 `COPYING`（GPLv3）。
 
 ## 功能特性
@@ -21,6 +23,8 @@
 2. 双击包根 `启动 GRC (Qt).cmd`（推荐）或 `启动 GRC (GTK).cmd` 启动中文 GRC。
 3. 需要命令行 Python 时用 `Python 交互环境.cmd`（可拖 `.py` 脚本运行）。
 4. 非 ASCII 路径首次启动时，会在 `%PUBLIC%\GNU_Radio_3.10.12_Portable\root` 建立 ASCII 目录联接别名并在 `target.txt` 记录目标；移动包后再次启动会自动重指向。
+
+以上入口均经过解压后实测：GRC Qt / GTK 启动、拖入 `.py` 脚本运行、首次建联接、移动包后重指向、`grctl` 基础命令可用（详见 `docs/portable/portable_package.md` §6）。
 
 便携包结构：
 
@@ -98,6 +102,7 @@ docs/portable/grctl_mcp_v1.md            grctl-mcp v1 冻结接口与验收判�
 | 中文便携包 Python 探测 + 流图 + 块冒烟 | PROBE_OK / FLOW_OK / BLOCKS_OK（8/8） |
 | 便携包 `grctl` 验收 A1–A10 | 37 PASS / 0 FAIL |
 | 便携包 `grctl-mcp` 验收 B1–B12 | 54 PASS / 0 FAIL |
+| 解压即用入口（GRC Qt/GTK 启动、Python 拖脚本、非 ASCII 联接与移动重指向） | PASS（中文+空格路径新解压副本） |
 
 以上结果在源码构建环境、stage 目录与 zip 解压后的中文+空格路径上均复测通过。
 
@@ -116,4 +121,4 @@ GNU Radio 及其衍生修改遵循 GPLv3，详见 `COPYING`；第三方组件遵
 
 ## English Summary
 
-This repository is an independent, modified Windows-native Chinese distribution of GNU Radio 3.10.12.0 (not an upstream mirror). It provides: full Chinese localization of all 582 GRC blocks, block documentation, labels, examples and GRC UI; a self-contained portable package with bundled Python/Qt/GTK and all runtime DLLs that runs from any path (including non-ASCII and spaces) without touching the system; a JSON-only `grctl` CLI kernel covering block discovery, `.grc` editing, validation/code generation, background flowgraph sessions, logs and vector_sink tapping; and a stdlib-only stdio MCP server (`grctl-mcp`) exposing 7 fixed tools with size-capped responses. Acceptance results: source build 1533/1533 targets; ctest 265/266 (one deterministic tolerance-edge failure in `qa_fastnoise`); module smoke 10/10 and 12 PASS / 4 SKIP; portable probe/flow/blocks OK; `grctl` 37/37 and `grctl-mcp` 54/54. Documentation lives under `docs/` (Windows source-build guide and portable/CLI/MCP specifications). Licensed under GPLv3 (`COPYING`).
+This repository is an independent, modified Windows-native Chinese distribution of GNU Radio 3.10.12.0 (not an upstream mirror). It provides: full Chinese localization of all 582 GRC blocks, block documentation, labels, examples and GRC UI; a self-contained portable package with bundled Python/Qt/GTK and all runtime DLLs that runs from any path (including non-ASCII and spaces) without touching the system; a JSON-only `grctl` CLI kernel covering block discovery, `.grc` editing, validation/code generation, background flowgraph sessions, logs and vector_sink tapping; and a stdlib-only stdio MCP server (`grctl-mcp`) exposing 7 fixed tools with size-capped responses. Acceptance results: source build 1533/1533 targets; ctest 265/266 (one deterministic tolerance-edge failure in `qa_fastnoise`); module smoke 10/10 and 12 PASS / 4 SKIP; portable probe/flow/blocks OK; `grctl` 37/37 and `grctl-mcp` 54/54. Author: BA4VIL (amateur radio callsign). Documentation lives under `docs/` (Windows source-build guide and portable/CLI/MCP specifications). Licensed under GPLv3 (`COPYING`).
