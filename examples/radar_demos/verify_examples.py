@@ -10,7 +10,9 @@
   4. fmcw_radar_range_fft.grc 生成的脚本实际运行：差拍 FFT 在 bin 4 与 bin 8 出现两个
      距离峰（对应 75 m / 150 m），幅度比约 0.6；
   5. fmcw_range_doppler_map.py 子进程运行：三个目标的二维距离-多普勒检测全部匹配真值，
-     并输出 PNG 热力图（输出写在包内临时目录，不污染例程目录）。
+     并输出 PNG 热力图（输出写在包内临时目录，不污染例程目录）；
+  6. sar_point_target_imaging.py 子进程运行：距离-多普勒算法对 5 个点目标成像与峰值检测
+     全部匹配真值，并输出 PNG 图像（输出写在包内临时目录）。
 
 用法：
     python verify_examples.py
@@ -179,6 +181,24 @@ def main():
                % (p.returncode, "已生成" if os.path.isfile(png) else "缺失", time.time() - t0))
     except Exception as e:
         record("运行 fmcw_range_doppler_map.py（3 目标 2D 检测）", False, str(e))
+
+    # 6) SAR 点目标成像脚本
+    try:
+        out_dir = os.path.join(build_root, "sar")
+        os.makedirs(out_dir, exist_ok=True)
+        t0 = time.time()
+        p = subprocess.run([sys.executable, os.path.join(HERE, "sar_point_target_imaging.py"),
+                            "--outdir", out_dir],
+                           cwd=HERE, timeout=180,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        txt = p.stdout.decode("utf-8", "replace")
+        png = os.path.join(out_dir, "sar_point_targets.png")
+        ok = p.returncode == 0 and "全部通过" in txt and os.path.isfile(png) and os.path.getsize(png) > 1000
+        record("运行 sar_point_target_imaging.py（5 目标 SAR 成像）", ok,
+               "→ 退出码 %d，PNG %s（%.2f s）"
+               % (p.returncode, "已生成" if os.path.isfile(png) else "缺失", time.time() - t0))
+    except Exception as e:
+        record("运行 sar_point_target_imaging.py（5 目标 SAR 成像）", False, str(e))
 
     passed = sum(1 for _, ok, _ in results if ok)
     total = len(results)
