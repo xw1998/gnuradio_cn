@@ -47,7 +47,7 @@
 
 | 方法 | 类型 | 行为 |
 | --- | --- | --- |
-| `initialize` | request | 返回 `{protocolVersion, capabilities:{tools:{listChanged:false}}, serverInfo:{name:"grctl-mcp", version:"<grctl 版本>"}, instructions:"<简短中文使用提示>"}`。`protocolVersion`：客户端给的版本在 `["2024-11-05","2025-03-26","2025-06-18"]` 中原样回显，否则回 `"2025-06-18"` |
+| `initialize` | request | 返回 `{protocolVersion, capabilities:{tools:{listChanged:false}}, serverInfo:{name:"grctl-mcp", version:"<grctl 版本>", title:"<包标题>", author:"BA4VIL", callsign:"BA4VIL"}, instructions:"<简短中文使用提示>"}`。`protocolVersion`：客户端给的版本在 `["2024-11-05","2025-03-26","2025-06-18"]` 中原样回显，否则回 `"2025-06-18"` |
 | `notifications/initialized` | notification | 无响应（不输出任何行） |
 | `ping` | request | 返回 `{}` |
 | `tools/list` | request | 返回 `{tools:[...7 个按固定顺序...]}`（§4） |
@@ -351,6 +351,7 @@
   ```
 - 实测（stage 目录）：`SUMMARY pass=54 fail=0`（2026-12-27，约 1 分钟）；最终改动 `instructions` 措辞后在 stage 复跑仍为 `pass=54 fail=0`。
 - 解压复测（中文+空格新解压路径，`mcp 复测 四`）：同一脚本对解压包 `grctl_mcp.cmd` 复跑，`SUMMARY pass=54 fail=0`；同时 CLI 回归 37/37、包内 Python 探测 PROBE_OK / FLOW_OK / BLOCKS_OK（8/8）。详见 `portable_package.md` §6。
+- 作者展示信息（不改变工具数、schema 与错误码）：`initialize` 的 `serverInfo` 增加 `title`/`author`/`callsign`（`BA4VIL`），`instructions` 首句注明作者；加作者信息后在 stage 复跑仍为 `SUMMARY pass=54 fail=0`。
 - 修复记录（首次运行 43/54）：`gr_run` 非 `start` 动作误带 `tap_tail` 默认值导致 `USAGE`（改按动作注入）；截断结尾 `bytes_returned` 与实际正文长度差 3 字节（重写二分与固定点）；B9 断言误读截断信封的 `count` 字段（改为核对落盘 JSON 自身的 `count` 与 `blocks` 长度）。
 
 ---

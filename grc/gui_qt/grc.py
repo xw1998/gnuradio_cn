@@ -115,7 +115,7 @@ class Application(QtWidgets.QApplication):
 
         paths = "\n\t".join(config.block_paths)
         welcome = (
-            f"<<< Welcome to {config.name} {config.version} >>>\n\n"
+            f"<<< Welcome to {config.name} {config.version} · 中文便携版 · BA4VIL >>>\n\n"
             f"{('PyQt ' + PYQT_VERSION) if PYQT_VERSION else ('PySide ' + PYSIDE_VERSION)}\n"
             f"GUI preferences file: {self.qsettings.fileName()}\n"
             f"Block paths:\n\t{paths}\n"

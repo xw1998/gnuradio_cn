@@ -20,7 +20,7 @@
 
 ### info
 `grctl info`
-→ `{tool, version, gr_version, block_count(582), package_root, blocks_dir, state_dir}`
+→ `{tool, version, title, author, callsign, gr_version, block_count(582), package_root, blocks_dir, state_dir}`（`author`/`callsign` 为 `BA4VIL`）
 
 ### blocks
 - `grctl blocks list [--search 词] [--category 分类] [--flag throttle] [--limit 1..200] [--offset N]`

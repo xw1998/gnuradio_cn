@@ -112,7 +112,7 @@ GNU Radio 3.10.12 中文便携版/
 全局选项：
 - `--state-dir DIR`：状态目录（默认 `./.grctl`，或 `GRCTL_STATE_DIR`）。
 - `--compact`：JSON 单行输出（默认 2 空格缩进）。
-- `--version`：打印版本 JSON。
+- `--version`：打印版本 JSON（含 `title`、`author`、`callsign`，均为 `BA4VIL` 展示信息）。
 
 输出约定：
 - 成功：`{"ok": true, ...payload}`，退出码 `0`。
@@ -137,7 +137,7 @@ GNU Radio 3.10.12 中文便携版/
 
 ### 6.1 `grctl info`
 
-输出：`{"ok":true,"tool":"grctl","version":"1.0.0","gr_version":"3.10.12.0","block_count":582,"package_root":"...","blocks_dir":"...","state_dir":"..."}`
+输出：`{"ok":true,"tool":"grctl","version":"1.0.0","title":"GNU Radio 3.10.12 Windows 中文便携版（BA4VIL）","author":"BA4VIL","callsign":"BA4VIL","gr_version":"3.10.12.0","block_count":582,"package_root":"...","blocks_dir":"...","state_dir":"..."}`
 
 ### 6.2 `grctl blocks list [选项]`
 
@@ -310,7 +310,8 @@ GNU Radio 3.10.12 中文便携版/
 - 验收实测（`tests/acceptance_v1.py`，A1–A10 共 37 条断言）：37 PASS / 0 FAIL。
 - 路径机制更新（同步便携包原生 UTF-8 改造）：`setenv.cmd` 不再调用 `etc/portable_root.py` 建 ASCII 联接；中文+空格路径下 `info.block_count==582` 且 `blocks_dir` 为原生中文路径。
 - AI 可用性增强（不改变冻结接口与错误码）：未知块 key 的 `NOT_FOUND`/`INVALID_BLOCK` 消息追加相近 key（`difflib` 匹配）与 `grctl blocks list --search` 提示；`--help` 末尾增加 9 步典型流程与硬规则（仍为纯文本，非 JSON）；配套技能文件夹见仓库 `skill/gnuradio-portable/`（包内同名 `skill/gnuradio-portable/`）。
-- 本轮改动后复跑 A1–A10：37 PASS / 0 FAIL。
+- 作者展示信息（不改变冻结接口与错误码）：`info` 与 `--version` 增加 `title`、`author`、`callsign`（`BA4VIL`）；`--help` 末尾追加作者行。
+- 加作者信息后复跑 A1–A10：37 PASS / 0 FAIL。
 
 ---
 

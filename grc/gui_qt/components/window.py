@@ -73,7 +73,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
 
         log.debug("Setting the main window")
         self.setObjectName("main")
-        self.setWindowTitle(_("window-title"))
+        self.setWindowTitle(_("window-title") + " · BA4VIL")
         self.setDockOptions(
             QtWidgets.QMainWindow.AllowNestedDocks |
             QtWidgets.QMainWindow.AllowTabbedDocks |
@@ -1331,7 +1331,11 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
         config = self.platform.config
         py_version = sys.version.split()[0]
         QtWidgets.QMessageBox.about(
-            self, "About GNU Radio", f"GNU Radio {config.version} (Python {py_version})"
+            self,
+            "关于 GNU Radio 中文便携版（BA4VIL）",
+            f"GNU Radio {config.version} (Python {py_version})\n\n"
+            "Windows 原生中文便携版\n"
+            "作者：BA4VIL（业余无线电呼号）",
         )
 
     def about_qt_triggered(self):

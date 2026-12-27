@@ -5,6 +5,8 @@ description: 操作 Windows 原生中文便携版 GNU Radio 3.10.12（解压即�
 
 # GNU Radio 中文便携版（grctl / grctl-mcp）
 
+作者：BA4VIL（业余无线电呼号）。
+
 ## 先确认入口
 
 便携包解压后，包根 `<package_root>` 含：
