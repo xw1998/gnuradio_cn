@@ -2,7 +2,7 @@
 
 独立修改与发行项目：基于 GNU Radio 3.10.12.0 源码与运行时，面向 Windows 10/11 提供**全量中文化、解压即用、不改系统环境**的安装包，并提供面向脚本 / AI 客户端的 `grctl` CLI 与 `grctl-mcp`（MCP）接入层。
 
-作者：BA4VIL（业余无线电呼号）。GRC 窗口标题、关于对话框、启动欢迎横幅、启动器标题、`tools/Python 交互环境.cmd` 欢迎行、`grctl info` / `--version` / `--help`、MCP `initialize` 与 `使用说明.txt` 等展示位置均显示该呼号。
+作者：BA4VIL（业余无线电呼号）。呼号只放在需要点开才能看到的位置：「关于」对话框、启动欢迎横幅、`tools/Python 交互环境.cmd` 欢迎行、`grctl info` / `--version` / `--help`、MCP `initialize` 以及包内文档；窗口标题等显眼位置不显示呼号。
 
 > 说明：本仓库**不是**上游官方 GNU Radio 仓库的镜像，也不是简单 fork；上游源码树保留用于从源码构建与二次开发，发行形态与上游不同。原项目版权与许可证见 `COPYING`（GPLv3）。
 
@@ -122,7 +122,7 @@ skill/gnuradio-portable/                 AI 技能文件夹（SKILL.md + referen
 | 次要模块最小流图 16 项 | 12 PASS / 4 SKIP（硬件或未编入）/ 0 FAIL |
 | 中文便携包 Python 探测 + 流图 + 块冒烟 | PROBE_OK / FLOW_OK / BLOCKS_OK（8/8） |
 | 便携包 `grctl` 验收 A1–A10 | 37 PASS / 0 FAIL（最终改动后在 stage 复跑；中文+空格解压路径见 `docs/portable/portable_package.md` §6） |
-| 便携包双击即用（`GNU Radio 中文便携版.exe`） | 模拟双击在中文+空格路径直接打开中文 GRC（Qt）：进程存活，窗口标题「GNU Radio 流程图编辑器（GRC 中文版） · BA4VIL」；无控制台窗口、不依赖任何脚本 |
+| 便携包双击即用（`GNU Radio 中文便携版.exe`） | 模拟双击在中文+空格路径直接打开中文 GRC（Qt）：进程存活，窗口标题「GNU Radio 流程图编辑器（GRC 中文版）」（不含呼号）；无控制台窗口、不依赖任何脚本 |
 | 便携包 `grctl-mcp` 验收 B1–B12 | 54 PASS / 0 FAIL（同上） |
 | 原生 UTF-8 路径改造（中文+空格路径副本，无任何联接） | PASS：`import gnuradio`、中文文件名 `file_source`/`file_sink` 读写、GRC Qt 离屏 30 s 存活、`grctl info` 返回原生中文 `blocks_dir` |
 | `grctl` 全流程冒烟（中文+空格路径） | PASS：info / blocks list(中文关键词) / show / graph new+add+connect+validate+generate / run start --tap / wait / tap / log / status |

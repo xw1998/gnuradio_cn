@@ -82,7 +82,7 @@ class MainWindow(QtWidgets.QMainWindow, base.Component):
 
         log.debug("Setting the main window")
         self.setObjectName("main")
-        self.setWindowTitle(_("window-title") + " · BA4VIL")
+        self.setWindowTitle(_("window-title"))
         self.setDockOptions(
             QtWidgets.QMainWindow.AllowNestedDocks |
             QtWidgets.QMainWindow.AllowTabbedDocks |
