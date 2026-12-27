@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <cstdio>
+#include <filesystem>
 #include <sstream>
 #include <stdexcept>
 
@@ -130,7 +131,13 @@ void file_source_impl::open(const char* filename,
         d_new_fp = 0;
     }
 
+#ifdef _WIN32
+    // Wide-character open so UTF-8 (e.g. Chinese) file names work on Windows.
+    if ((d_new_fp = _wfopen(std::filesystem::path(filename).wstring().c_str(), L"rb")) ==
+        NULL) {
+#else
     if ((d_new_fp = fopen(filename, "rb")) == NULL) {
+#endif
         d_logger->error("[fopen] {:s}: {:s}", filename, strerror(errno));
         throw std::runtime_error("can't open file");
     }

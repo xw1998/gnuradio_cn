@@ -14,6 +14,8 @@ GNU Radio 3.10.12 中文便携版/
   grctl.cmd                AI / 脚本接入层 CLI 入口（单 JSON 输出）
   grctl_mcp.cmd            MCP 外壳入口（stdio JSON-RPC 2.0）
   grctl/                   接入层源码副本（gblocks/ggraph/gcompiler/grunner/runner_entry/cli/util/mcp_server）
+  skill/gnuradio-portable/ 教 AI 使用本包的技能（SKILL.md + references/cli|mcp|workflow|troubleshooting.md）
+  docs/portable/           grctl CLI / MCP 冻结接口文档（grctl_cli_v1.md、grctl_mcp_v1.md）
   setenv.cmd               GRROOT/PATH/PYTHONHOME/GR_PREFIX/XDG_*/GR_CONF_*/GRC_BLOCKS_PATH/QT_*/GTK 等
   使用说明.txt
   bin/   195 个 DLL + python.exe + gnuradio-companion.py
@@ -24,9 +26,14 @@ GNU Radio 3.10.12 中文便携版/
 
 ## 2. 启动与路径
 
-- `setenv.cmd` 用 `GRROOT=%~dp0` 推导全部路径，设 `PYTHONHOME=%GRROOT%`、`GR_PREFIX=%GRROOT%`、`GRC_BLOCKS_PATH`、`HOME/XDG_*`、`TMP/TEMP=%GRROOT%\home\tmp`。
-- **非 ASCII（中文）安装路径**：MinGW libstdc++ 在 classic "C" locale 下窄字符串转宽字符失败，导致 `libgnuradio-runtime.dll` 的 DllMain 抛异常 → `DLL load failed while importing gr_python`。处理方式：`etc/portable_root.py` 在 `setenv.cmd` 启动时被包内 Python 调用——若 `GRROOT` 全 ASCII 原样返回；否则在 `%PUBLIC%\GNU_Radio_3.10.12_Portable\root` 建立指向包目录的目录联接（`_winapi.CreateJunction`，无需管理员），并在同目录 `target.txt` 记录当前目标；所有环境变量改用 ASCII 别名。每次启动用 `os.readlink` 校验联接实际指向（按 `normcase(normpath)` 规范化比较，忽略斜杠方向与大小写）——一致则直接复用；移动包、重新解压或 `target.txt` 丢失会自动删除旧联接并重指、更新 `target.txt`。若 `%PUBLIC%` 本身含非 ASCII 字符，退回系统 `C:\Users\Public`（联接基路径也需全 ASCII）。
-- 包内 Python 3.14（MSYS2 UCRT 构建）的 `os.path.normpath` 输出正斜杠（`os.path.sep == '/'`），所以 `target.txt` 中路径为正斜杠；联接目标由系统返回反斜杠，比较前统一规范化。
+- `setenv.cmd` 用 `GRROOT=%~dp0` 推导全部路径，设 `PYTHONHOME=%GRROOT%`、`GR_PREFIX=%GRROOT%`、`GRC_BLOCKS_PATH`、`HOME/XDG_*`、`TMP/TEMP=%GRROOT%\home\tmp`；另设 `PYTHONUTF8=1` / `PYTHONIOENCODING=utf-8`。
+- **中文 / 空格安装路径（原生 UTF-8，无别名）**：早期方案在 `%PUBLIC%` 下建 ASCII 目录联接来绕开路径问题；现在改为**直接支持任意 Unicode 路径**，不建联接、不写包外目录：
+  - 运行时新增 `gnuradio-runtime/lib/utf8_env.h`：`gr::detail::env_utf8(name)` 在 Windows 下用 `MultiByteToWideChar(CP_UTF8)` → `_wgetenv` → `WideCharToMultiByte(CP_UTF8)` 读环境变量，非 Windows 走 `getenv`。
+  - `constants.cc.in`（`GR_PREFIX`）、`sys_paths.cc`（TMP/HOME/APPDATA/GR_PREFS_PATH/XDG_* 等）改用 `env_utf8`；`prefs.cc` 的 `option_to_env()` 返回 thread_local UTF-8 字符串（修掉 `GR_CONF_*` 以 ANSI/GBK 传给 Python 造成 GRC `UnicodeDecodeError` 的问题）。
+  - `prefs.cc`、`file_sink_base.cc`、`file_source_impl.cc`、`fft.cc`、`gr-trellis/fsm.cc`、`gr-trellis/interleaver.cc`、`gr-fec/alist.cc`、`gr-fec/fec_mtrx_impl.cc`、`gr-iio/device_source_impl.cc` 的文件打开改为宽字符路径（`_wfopen` / `_wopen` / `std::ifstream{fspath}`）。
+  - `setenv.cmd` 删除了调用 `etc/portable_root.py` 建联接的整段；该脚本不再被引用，并在 `build_zip.py` 中排除，不再随 zip 分发（仅开发 stage 中保留为旧方案遗留）。
+  - 实测：中文+空格路径副本（无联接）下 `import gnuradio`、`blocks.file_source/file_sink` 中文文件名读写、GRC Qt 离屏启动 30 s 存活、`grctl.cmd info` 返回原生中文 `blocks_dir` 全部通过。
+- 包内 Python 3.14（MSYS2 UCRT 构建）的 `os.path.normpath` 输出正斜杠（`os.path.sep == '/'`），涉及路径比较时按 `normcase` 归一化。
 - `setenv.cmd` 里 `for /f` 调用带引号的命令必须写 `call "..."`，否则 cmd 会吃掉首尾引号。
 
 ## 3. 中文化范围
@@ -50,6 +57,8 @@ GNU Radio 3.10.12 中文便携版/
 
 - `grctl`：CLI JSON 内核，覆盖 582 个块的检索/查看、`.grc` 新建/加块/改参数/删块/连线/断线/校验/生成、后台流图会话起停/状态/列表/等待/日志/vector_sink 采样；所有命令 stdout 单个 JSON。详见 `grctl_cli_v1.md`。
 - `grctl-mcp`：纯标准库 stdio JSON-RPC 2.0 外壳，固定 7 个工具；响应默认上限 48 KiB，超限落盘并返回合法截断信封；MCP 层新增 `USAGE / TIMEOUT / INTERNAL`，CLI 错误码原样透传。详见 `grctl_mcp_v1.md`。
+- **AI 使用技能**：`skill/gnuradio-portable/`（仓库根同名目录，便携包根亦带一份）——`SKILL.md` 给标准 8 步工作流与硬规则（no_gui、tap 仅 vector_sink、端口类型、参数 id、未知 key 提示、勿按进程名杀进程），`references/` 下 `cli.md`（子命令与 JSON 字段）、`mcp.md`（7 工具 schema 与调用序列）、`workflow.md`（端到端可复制示例）、`troubleshooting.md`（错误码与高频坑）。冻结接口文档随包放在 `docs/portable/`，以便 AI 客户端在解压包内直接查阅。
+- **面向 AI 的可用性改进**：未知块 key 的 `NOT_FOUND` / `INVALID_BLOCK` 错误消息附加相近 key（`difflib`）与 `blocks list --search` 提示；参数写错列出可用参数 id；`grctl --help` 末尾给出 9 步典型流程与硬规则；MCP `instructions` 改写为带顺序的典型流程与限制提醒。错误码与工具 schema 不变。
 
 ## 6. 验收结果
 
@@ -58,13 +67,14 @@ GNU Radio 3.10.12 中文便携版/
 | 模块导入 + 版本探测 | PROBE_OK（gnuradio/gr/blocks/qtgui/uhd/soapy/gi Gtk/PyQt5/numpy/scipy/matplotlib/grc） |
 | 真实流图 4 条 | FLOW_OK：filter、file sink/source、trellis viterbi（224 bit, mismatch=0）、fec cc（4 帧→3 帧, mismatch=0） |
 | 跨模块冒烟 8 项 | BLOCKS_OK：analog/channels/fft/dtv/wavelet/vocoder/pdu/filter |
-| GRC Qt / GTK 离屏启动 | GRC_ALIVE（15 s 存活；日志 block paths 指向包内 ASCII 别名 `share/gnuradio/grc/blocks`） |
+| GRC Qt / GTK 离屏启动 | GRC_ALIVE（15 s 存活；block paths 指向包内原生路径 `share/gnuradio/grc/blocks`） |
 | 中文化后重打 zip 复测（中文+空格新路径） | PROBE_OK、FLOW_OK、BLOCKS_OK（8/8）、GRC Platform `BLOCKS 582 / ERR_MSGS 0`；GRC_ALIVE ×2 |
-| 解压即用入口（新 zip 解压到中文+空格路径） | 首次启动（独立 ASCII `PUBLIC`）建 `GNU_Radio_3.10.12_Portable\root` 联接并写 `target.txt`；`Python 交互环境.cmd` 拖入 `.py` 运行输出 OK_PY、交互 REPL 输出 REPL_OK；GRC Qt / GTK 离屏存活（30 s+，GTK 日志含中文 GRC banner）；`grctl.cmd info` 经别名返回 `ok:true` |
-| 移动包后重指向 | 包改名到新路径后启动：联接自动指向新目标、`target.txt` 更新、`grctl` 与 GRC Qt 正常；再次启动复用同一联接（`stat` inode/ctime 不变） |
+| 原生 UTF-8 路径改造后复测（中文+空格路径副本，无任何联接） | `import gnuradio` / `gr.version()==3.10.12.0`；`blocks.file_source`/`file_sink` 中文文件名读写一致；GRC Qt 离屏 30 s 存活；`grctl.cmd info` 返回原生中文 `blocks_dir`（不经过 `%PUBLIC%`） |
+| 解压即用入口（新 zip 解压到中文+空格路径，`tests/test_extract_ready.py`） | `grctl.cmd` 全流程（info / blocks list 中文关键词 / show / graph new+add+connect+validate+generate / run start --tap / wait / tap / log / status / 未知 key 提示）；`Python 交互环境.cmd` 拖入 `.py` 与交互 REPL；GRC Qt/GTK 离屏存活；`skill/gnuradio-portable/` 与 `docs/portable/` 在包根存在；全程不创建任何联接或 `target.txt` |
+| 旧版 ASCII 联接遗留 | 不再创建、不再使用；`%PUBLIC%\GNU_Radio_3.10.12_Portable` 若由旧包创建过可手动删除（不占数据） |
 | GRC Qt 真实窗口 | 正常 GUI 启动 30 s 存活且出现窗口标题「GNU Radio 流程图编辑器（GRC 中文版）」 |
-| `grctl` A1–A10 | 37 PASS / 0 FAIL（stage 与解压路径各一次） |
-| `grctl-mcp` B1–B12 | 54 PASS / 0 FAIL（stage 与解压路径各一次） |
+| `grctl` A1–A10 | 37 PASS / 0 FAIL（最终改动后在 stage 复跑）；解压路径复测见上 |
+| `grctl-mcp` B1–B12 | 54 PASS / 0 FAIL（最终改动后在 stage 复跑）；解压路径复测见上 |
 
 ## 7. 已知边界
 
@@ -76,4 +86,4 @@ GNU Radio 3.10.12 中文便携版/
 
 ## 8. English Summary
 
-The portable distribution is a self-contained Windows folder (about 235 MB zipped, ~875 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, via an ASCII directory-junction alias under `%PUBLIC%` managed by `etc/portable_root.py`. It includes a JSON-only `grctl` CLI kernel and a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools). Verified: PROBE_OK / FLOW_OK / BLOCKS_OK, GRC Qt and GTK offscreen alive, `grctl` 37/37 and `grctl-mcp` 54/54 on both stage and a fresh Chinese+space extraction path. The extraction-ready entry points were also tested end to end on a fresh extraction of the zip in a Chinese+space path: dropped .py script and REPL via `Python 交互环境.cmd`, GRC Qt/GTK launchers (including a real Qt window title), junction creation under an isolated ASCII `PUBLIC`, and automatic junction repointing plus `target.txt` update after moving the package.
+The portable distribution is a self-contained Windows folder (about 235 MB zipped, ~875 MB extracted) with bundled Python 3.14, Qt5/PyQt5, GTK, 195 DLLs, all 582 GNU Radio blocks and full Chinese localization. Any path works, including Chinese characters and spaces, natively: the GNU Radio runtime was patched to read environment variables and open files as UTF-8 via wide-character Windows APIs (`utf8_env.h`, `_wfopen`/`_wopen`/`std::filesystem::path`), so no ASCII junction alias is created any more. It includes a JSON-only `grctl` CLI kernel, a stdlib stdio MCP server (`grctl-mcp`, 7 fixed tools), and a `skill/gnuradio-portable/` skill folder (SKILL.md + references for CLI, MCP, workflow and troubleshooting) that teaches AI clients to use the package; the frozen interface specs are shipped in `docs/portable/` inside the package. Verified on a Chinese+space path copy without any junction: `import gnuradio`, Chinese-named file_source/file_sink I/O, GRC Qt offscreen alive for 30 s, and `grctl.cmd info` returning the native Chinese `blocks_dir`. `grctl` 37/37 and `grctl-mcp` 54/54 were re-run and passed on the stage after the final AI-usability changes (error hints, `grctl --help` epilog, MCP instructions), and the updated extraction test (fresh zip on a Chinese+space path, no junction created) passed end to end.

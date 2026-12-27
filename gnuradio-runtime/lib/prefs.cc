@@ -23,6 +23,8 @@
 #include <iostream>
 
 #include <boost/program_options.hpp>
+
+#include "utf8_env.h"
 namespace fs = std::filesystem;
 namespace po = boost::program_options;
 typedef std::ifstream::char_type char_t;
@@ -78,7 +80,9 @@ std::vector<std::string> prefs::_sys_prefs_filenames()
 void prefs::_read_files(const std::vector<std::string>& filenames)
 {
     for (const auto& fname : filenames) {
-        std::ifstream infile(fname.c_str());
+        // Open via fs::path so non-ASCII (e.g. Chinese) install paths work on Windows:
+        // plain fname.c_str() goes through the ANSI narrow fopen().
+        std::ifstream infile{ fs::path(fname) };
         if (!infile.good()) {
             std::cerr << "WARNING: Config file '" << fname
                       << "' could not be opened for reading." << std::endl;
@@ -173,7 +177,12 @@ char* prefs::option_to_env(std::string section, std::string option)
     stoupper(section);
     stoupper(option);
     const auto envname = "GR_CONF_" + section + "_" + option;
-    return getenv(envname.c_str());
+    // Read as UTF-8 on Windows: the narrow getenv() returns the ANSI code page,
+    // which breaks Python/Path consumers for Chinese/Unicode install paths.
+    // Return a pointer to a thread-local buffer to keep the char* signature.
+    thread_local std::string value;
+    value = detail::env_utf8(envname.c_str());
+    return value.empty() ? nullptr : &value[0];
 }
 
 bool prefs::has_section(const std::string& section)

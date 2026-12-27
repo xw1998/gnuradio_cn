@@ -12,6 +12,9 @@
 #include <type_traits>
 #include <cstdlib> //getenv
 #include <filesystem>
+#include <string>
+
+#include "utf8_env.h"
 
 namespace gr {
 
@@ -19,8 +22,8 @@ namespace paths {
 std::filesystem::path tmp()
 {
     // first case, try TMP environment variable
-    const char* path = getenv("TMP");
-    if (path) {
+    const std::string path = detail::env_utf8("TMP");
+    if (!path.empty()) {
         return { path };
     }
 
@@ -36,15 +39,15 @@ std::filesystem::path tmp()
 std::filesystem::path appdata()
 {
     // first case, try HOME environment variable (unix)
-    const char* path = getenv("HOME");
-    if (path) {
-        return { path };
+    const std::string home = detail::env_utf8("HOME");
+    if (!home.empty()) {
+        return { home };
     }
 
     // second case, try APPDATA environment variable (windows)
-    path = getenv("APPDATA");
-    if (path) {
-        return { path };
+    const std::string appdata_env = detail::env_utf8("APPDATA");
+    if (!appdata_env.empty()) {
+        return { appdata_env };
     }
 
     // fall-through case, nothing worked
@@ -54,14 +57,14 @@ std::filesystem::path userconf()
 {
     namespace fs = std::filesystem;
     // explicit env variable always wins
-    const char* path = getenv("GR_PREFS_PATH");
-    if (path) {
+    const std::string path = detail::env_utf8("GR_PREFS_PATH");
+    if (!path.empty()) {
         return { path };
     }
 
     // try $XDG_CONFIG_HOME/.config/gnuradio first
-    path = getenv("XDG_CONFIG_HOME");
-    fs::path xdg_path = (path ? fs::path{ path } : appdata() / ".config") / "gnuradio";
+    const std::string xdg_env = detail::env_utf8("XDG_CONFIG_HOME");
+    fs::path xdg_path = (xdg_env.empty() ? appdata() / ".config" : fs::path{ xdg_env }) / "gnuradio";
     if (fs::exists(xdg_path) && fs::is_directory(fs::canonical(xdg_path))) {
         // The new path is an existing directory – use it!
         return xdg_path;
@@ -82,24 +85,24 @@ std::filesystem::path cache()
 {
     namespace fs = std::filesystem;
     // explicit env variable always wins
-    const char* path = getenv("GR_CACHE_PATH");
-    if (path) {
+    const std::string path = detail::env_utf8("GR_CACHE_PATH");
+    if (!path.empty()) {
         return { path };
     }
-    path = getenv("XDG_CACHE_HOME");
-    return (path ? fs::path{ path } : appdata() / ".cache") / "gnuradio";
+    const std::string xdg_env = detail::env_utf8("XDG_CACHE_HOME");
+    return (xdg_env.empty() ? appdata() / ".cache" : fs::path{ xdg_env }) / "gnuradio";
 }
 
 std::filesystem::path persistent()
 {
     namespace fs = std::filesystem;
     // explicit env variable always wins
-    const char* path = getenv("GR_STATE_PATH");
-    if (path) {
+    const std::string path = detail::env_utf8("GR_STATE_PATH");
+    if (!path.empty()) {
         return { path };
     }
-    path = getenv("XDG_STATE_HOME");
-    return (path ? fs::path{ path } : appdata() / ".local" / "state") / "gnuradio";
+    const std::string xdg_env = detail::env_utf8("XDG_STATE_HOME");
+    return (xdg_env.empty() ? appdata() / ".local" / "state" : fs::path{ xdg_env }) / "gnuradio";
 }
 } // namespace paths
 

@@ -94,7 +94,12 @@ static void unlock_wisdom()
 static void import_wisdom()
 {
     auto wisdom_path = gr::paths::cache() / WISDOM_FILENAME;
+#ifdef _WIN32
+    // _wfopen: the narrow fopen() cannot open non-ASCII paths in the ANSI code page
+    FILE* fp = _wfopen(wisdom_path.wstring().c_str(), L"r");
+#else
     FILE* fp = fopen(wisdom_path.string().c_str(), "r");
+#endif
     if (fp != 0) {
         int r = fftwf_import_wisdom_from_file(fp);
         fclose(fp);
@@ -122,7 +127,11 @@ static void config_threading(int nthreads)
 static void export_wisdom()
 {
     auto wisdom_path = gr::paths::cache() / WISDOM_FILENAME;
+#ifdef _WIN32
+    FILE* fp = _wfopen(wisdom_path.wstring().c_str(), L"w");
+#else
     FILE* fp = fopen(wisdom_path.string().c_str(), "w");
+#endif
     if (fp != 0) {
         fftwf_export_wisdom_to_file(fp);
         fclose(fp);

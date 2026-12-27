@@ -17,14 +17,17 @@
 #include <cstdlib>
 #include <filesystem>
 
+#include "utf8_env.h"
+
 using std::filesystem::path;
 
 namespace gr {
 const std::string prefix()
 {
-    // Use "GR_PREFIX" environment variable when specified
-    const char* prefix = std::getenv("GR_PREFIX");
-    if (prefix != NULL)
+    // Use "GR_PREFIX" environment variable when specified.
+    // Read it as UTF-8 (wide API on Windows) so non-ASCII install paths work.
+    const std::string prefix = detail::env_utf8("GR_PREFIX");
+    if (!prefix.empty())
         return prefix;
 
     path prefix_rel_lib = "@prefix_relative_to_lib@";

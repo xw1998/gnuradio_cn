@@ -340,6 +340,7 @@
 3. **`gr_info` 的 `state_dir`** 使用与 CLI 相同的解析（`GRCTL_STATE_DIR` 或 `<cwd>\.grctl`），并回显服务进程的绝对 `cwd` 与当前 `max_bytes`。
 4. **验收用 wrap 脚本**：`tests/acceptance_mcp_v1.py` 通过 `cmd.exe /c <grctl_mcp.cmd>` 启动，环境变量中剔除 `PYTHONHOME`/`PYTHONPATH`；启动器为纯 ASCII + CRLF；中文/空格路径由服务 cwd 与启动器 `%~dp0` 处理。
 5. **会话不随 MCP 退出**：stdin EOF 时服务直接退出 0，不结束已启动的流图会话（会话由 grctl 状态目录管理，可被新 MCP 进程 `gr_run status/stop` 接管）。
+6. **AI 可用性增强（不改变工具数、schema 与错误码）**：`initialize` 的 `instructions` 改写为带顺序的典型流程（gr_info → gr_blocks_search/gr_block_show → gr_graph new/add/connect/set/validate/generate → gr_run start --tap → gr_tap/gr_run_log → gr_run stop），并提示 no_gui 限制、端口类型匹配、未知 key 相近提示与 `saved_to` 截断路径；包内新增技能文件夹 `skill/gnuradio-portable/`（SKILL.md + references）与 `docs/portable/` 接口文档，供 AI 客户端直接阅读。
 
 ### 10.2 验收结果
 
@@ -348,7 +349,7 @@
   ```text
   env -u PYTHONHOME -u PYTHONPATH <python3.10> tests/acceptance_mcp_v1.py "<包根>\grctl_mcp.cmd" "<工作目录>"
   ```
-- 实测（stage 目录）：`SUMMARY pass=54 fail=0`（2026-12-27，约 1 分钟）。
+- 实测（stage 目录）：`SUMMARY pass=54 fail=0`（2026-12-27，约 1 分钟）；最终改动 `instructions` 措辞后在 stage 复跑仍为 `pass=54 fail=0`。
 - 解压复测（中文+空格新解压路径，`mcp 复测 四`）：同一脚本对解压包 `grctl_mcp.cmd` 复跑，`SUMMARY pass=54 fail=0`；同时 CLI 回归 37/37、包内 Python 探测 PROBE_OK / FLOW_OK / BLOCKS_OK（8/8）。详见 `portable_package.md` §6。
 - 修复记录（首次运行 43/54）：`gr_run` 非 `start` 动作误带 `tap_tail` 默认值导致 `USAGE`（改按动作注入）；截断结尾 `bytes_returned` 与实际正文长度差 3 字节（重写二分与固定点）；B9 断言误读截断信封的 `count` 字段（改为核对落盘 JSON 自身的 `count` 与 `blocks` 长度）。
 

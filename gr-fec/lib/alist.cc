@@ -9,6 +9,7 @@
  */
 
 #include <gnuradio/fec/alist.h>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -47,7 +48,7 @@ void alist::read(const char* fname)
     std::string line;
     std::stringstream ss;
 
-    file.open(fname);
+    file.open(std::filesystem::path(fname));
     if (!(file.is_open())) {
         std::cout << "Could not open the file" << std::endl;
     }
@@ -123,7 +124,7 @@ void alist::write(const char* fname) const
         return;
     }
     // Else
-    std::ofstream file(fname, std::ofstream::out);
+    std::ofstream file(std::filesystem::path(fname), std::ofstream::out);
     // Write N and M
     file << N << " " << M << std::endl;
     file << max_num_nlist << " " << max_num_mlist << std::endl;

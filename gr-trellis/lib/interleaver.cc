@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <numeric>
@@ -73,7 +74,12 @@ interleaver::interleaver(const char* name)
 {
     FILE* interleaverfile;
 
+#ifdef _WIN32
+    if ((interleaverfile =
+             _wfopen(std::filesystem::path(name).wstring().c_str(), L"r")) == NULL)
+#else
     if ((interleaverfile = fopen(name, "r")) == NULL)
+#endif
         throw std::runtime_error("file open error in interleaver()");
     // printf("file open error in interleaver()\n");
 
@@ -139,7 +145,7 @@ interleaver::interleaver(unsigned int K, int seed)
 
 void interleaver::write_interleaver_txt(std::string filename)
 {
-    std::ofstream interleaver_fname(filename.c_str());
+    std::ofstream interleaver_fname{ std::filesystem::path(filename) };
     if (!interleaver_fname) {
         throw std::runtime_error(
             "interleaver::write_interleaver(std::string filename): file not found error");

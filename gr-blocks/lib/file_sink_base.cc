@@ -20,6 +20,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <cstdio>
+#include <filesystem>
 #include <stdexcept>
 
 // win32 (mingw/msvc) specific
@@ -74,7 +75,13 @@ bool file_sink_base::open(const char* filename)
     } else {
         flags = O_WRONLY | O_CREAT | O_TRUNC | OUR_O_LARGEFILE | OUR_O_BINARY;
     }
+#ifdef _WIN32
+    // Wide-character open so UTF-8 (e.g. Chinese) file names work on Windows.
+    if ((fd = _wopen(std::filesystem::path(filename).wstring().c_str(), flags, 0664)) <
+        0) {
+#else
     if ((fd = ::open(filename, flags, 0664)) < 0) {
+#endif
         d_base_logger->error("[::open] {:s}: {:s}", filename, strerror(errno));
         return false;
     }

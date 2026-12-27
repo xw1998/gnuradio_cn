@@ -13,6 +13,7 @@
 #include "fec_mtrx_impl.h"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -35,7 +36,7 @@ matrix_sptr read_matrix_from_file(const std::string filename)
     unsigned int ncols, nrows;
 
     // Open the alist file (needs a C-string)
-    inputFile.open(filename.c_str());
+    inputFile.open(std::filesystem::path(filename));
     if (!inputFile) {
         std::stringstream s;
         s << "There was a problem opening file '" << filename << "' for reading.";
@@ -90,7 +91,7 @@ void write_matrix_to_file(const std::string filename, matrix_sptr M)
     std::ofstream outputfile;
 
     // Open the output file
-    outputfile.open(filename.c_str());
+    outputfile.open(std::filesystem::path(filename));
     if (!outputfile) {
         std::stringstream s;
         s << "There was a problem opening file '" << filename << "' for writing.";

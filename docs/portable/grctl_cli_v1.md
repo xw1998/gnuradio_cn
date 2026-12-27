@@ -55,7 +55,7 @@ GNU Radio 3.10.12 中文便携版/
   setenv.cmd / bin/python.exe / lib/... / share/...   # 既有便携包
 ```
 
-- 启动器必须走 `setenv.cmd`（含中文路径 → ASCII 联接别名机制），保证 grctl 与流图看到同一套 `GRROOT/PYTHONHOME/PYTHONPATH/GR_PREFIX`。
+- 启动器必须走 `setenv.cmd`（`GRROOT` 等环境变量以 UTF-8 原生传递，中文/空格路径直接可用，不再使用 ASCII 联接别名），保证 grctl 与流图看到同一套 `GRROOT/PYTHONHOME/PYTHONPATH/GR_PREFIX`。
 - 运行态目录：`<cwd>/.grctl/`（可被 `--state-dir` 或环境变量 `GRCTL_STATE_DIR` 覆盖）。
 
 ## 4. 数据模型
@@ -270,7 +270,7 @@ GNU Radio 3.10.12 中文便携版/
 2. **tap 只覆盖 vector_sink**：连续长流用 `vector_sink` 会累积内存，每次 `.data()` 是整表拷贝；长跑建议用 `blocks_file_sink` 写文件 + 自行读取（或改用其它 sink 后从 `log.txt` 取信息）。此限制在 v1 不改。
 3. **生成选项为 qt_gui 的既有示例 `.grc`**：`validate`/`generate` 可用，`run start` 报 `UNSUPPORTED`（可 `graph new` 重建，或手工改 `generate_options: no_gui`）。
 4. **不做窗口/实时参数调整**：运行中改参数（`tb.set_xxx`）不在 v1 范围。
-5. **Windows 路径**：含中文/空格的路径依赖包内 `portable_root.py` 联接别名机制；grctl 必须经 `grctl.cmd` 启动才能继承该环境。
+5. **Windows 路径**：含中文/空格的路径由便携包运行时原生 UTF-8 处理（GNU Radio 运行库已改为按 UTF-8 读写环境变量与文件路径，中文路径的 `blocks_dir` 直接返回原生路径，不再建 ASCII 联接）；grctl 仍须经 `grctl.cmd` 启动以继承 `setenv.cmd` 设定的环境。
 6. **GRC 校验诊断**：`errors/warnings` 为 GRC 原始文本（可能是英文），不保证中文；GRC 处理非法端口等情形时可能在 stderr 打 Python traceback，stdout 仍是单 JSON。
 7. **GRC 3.10 的宽松处**：未知块 id 被静默丢弃（不报错）、悬空连接只打 traceback 仍产出 `.py`、缺失参数按块默认值补齐。grctl 对前两者在 `validate/generate` 前预检并报 `COMPILE_ERROR`（§6.11）；缺参数仍按 GRC 行为通过（与 GRC GUI 一致）。
 
@@ -308,6 +308,9 @@ GNU Radio 3.10.12 中文便携版/
 - §6.4：`graph new` 不做 GRC 自检，只写模板。
 - §6.11 / §9 / §10 A8：新增结构预检（未知块 id、悬空连接端点），补记 GRC 3.10.12 实测行为。
 - 验收实测（`tests/acceptance_v1.py`，A1–A10 共 37 条断言）：37 PASS / 0 FAIL。
+- 路径机制更新（同步便携包原生 UTF-8 改造）：`setenv.cmd` 不再调用 `etc/portable_root.py` 建 ASCII 联接；中文+空格路径下 `info.block_count==582` 且 `blocks_dir` 为原生中文路径。
+- AI 可用性增强（不改变冻结接口与错误码）：未知块 key 的 `NOT_FOUND`/`INVALID_BLOCK` 消息追加相近 key（`difflib` 匹配）与 `grctl blocks list --search` 提示；`--help` 末尾增加 9 步典型流程与硬规则（仍为纯文本，非 JSON）；配套技能文件夹见仓库 `skill/gnuradio-portable/`（包内同名 `skill/gnuradio-portable/`）。
+- 本轮改动后复跑 A1–A10：37 PASS / 0 FAIL。
 
 ---
 

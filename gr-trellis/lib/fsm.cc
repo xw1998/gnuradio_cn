@@ -13,6 +13,7 @@
 #include <gnuradio/trellis/fsm.h>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <stdexcept>
 #include <string>
@@ -72,7 +73,12 @@ fsm::fsm(const char* name)
 {
     FILE* fsmfile;
 
+#ifdef _WIN32
+    // Wide open so UTF-8 (Chinese) paths work on Windows.
+    if ((fsmfile = _wfopen(std::filesystem::path(name).wstring().c_str(), L"r")) == NULL)
+#else
     if ((fsmfile = fopen(name, "r")) == NULL)
+#endif
         throw std::runtime_error("fsm::fsm(const char *name): file open error");
     // printf("file open error in fsm()\n");
 
@@ -476,7 +482,7 @@ bool fsm::find_es(int es)
 //######################################################################
 void fsm::write_trellis_svg(std::string filename, int number_stages)
 {
-    std::ofstream trellis_fname(filename.c_str());
+    std::ofstream trellis_fname{ std::filesystem::path(filename) };
     if (!trellis_fname) {
         throw std::runtime_error("file not found");
     }
@@ -565,7 +571,7 @@ void fsm::write_trellis_svg(std::string filename, int number_stages)
 //######################################################################
 void fsm::write_fsm_txt(std::string filename)
 {
-    std::ofstream trellis_fname(filename.c_str());
+    std::ofstream trellis_fname{ std::filesystem::path(filename) };
     if (!trellis_fname) {
         throw std::runtime_error("file not found");
     }

@@ -15,6 +15,7 @@
 #include <gnuradio/io_signature.h>
 #include <gnuradio/thread/thread.h>
 
+#include <filesystem>
 #include <fstream>
 #include <mutex>
 #include <string>
@@ -353,7 +354,7 @@ bool device_source_impl::load_fir_filter(std::string& filter, iio_device* phy)
     if (filter.empty() || !iio_device_find_attr(phy, "filter_fir_config"))
         return false;
 
-    std::ifstream ifs(filter.c_str(), std::ifstream::binary);
+    std::ifstream ifs(std::filesystem::path(filter), std::ifstream::binary);
     if (!ifs)
         return false;
 
