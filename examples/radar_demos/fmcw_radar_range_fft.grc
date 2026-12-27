@@ -1,0 +1,532 @@
+options:
+  parameters:
+    alias: ''
+    author: BA4VIL
+    catch_exceptions: 'True'
+    category: 雷达探测例程
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: '调频连续波（FMCW）雷达双目标测距仿真：采样率 20 MHz，每 chirp 2000 采样（100 us），扫频带宽 8 MHz（斜率 8e10 Hz/s），距离分辨率 c/(2B) = 18.75 m、FFT 距离 bin 宽 18.74 m。两个目标 75 m 与 150 m（回波延迟取整 10 与 20 采样，第二个目标幅度 0.6），与发射 chirp 共轭相乘得差拍频率 40 kHz / 80 kHz，2000 点 FFT 峰值在 bin 4 与 bin 8。纯离线仿真，不涉及射频发射。'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: fmcw_radar_range_fft
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: FMCW 调频连续波双目标测距（差拍 FFT）
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 12.0
+    rotation: 0
+    state: enabled
+blocks:
+- name: fs
+  id: variable
+  parameters:
+    value: 20e6
+    comment: 采样率 (Hz)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 20.0
+    rotation: 0
+    state: enabled
+- name: chirp_samples
+  id: variable
+  parameters:
+    value: '2000'
+    comment: 每个 chirp 的采样数（100 us）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: chirp_bw
+  id: variable
+  parameters:
+    value: 8e6
+    comment: 扫频带宽 B (Hz)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 180.0
+    rotation: 0
+    state: enabled
+- name: slope
+  id: variable
+  parameters:
+    value: chirp_bw * fs / chirp_samples
+    comment: 调频斜率 (Hz/s) = B/T = 8e10
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 260.0
+    rotation: 0
+    state: enabled
+- name: c
+  id: variable
+  parameters:
+    value: '299792458.0'
+    comment: 光速 (m/s)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 340.0
+    rotation: 0
+    state: enabled
+- name: target1_range
+  id: variable
+  parameters:
+    value: '75.0'
+    comment: 目标 1 距离 (m)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 420.0
+    rotation: 0
+    state: enabled
+- name: target2_range
+  id: variable
+  parameters:
+    value: '150.0'
+    comment: 目标 2 距离 (m)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 500.0
+    rotation: 0
+    state: enabled
+- name: target1_delay
+  id: variable
+  parameters:
+    value: int(round(2.0 * target1_range / c * fs))
+    comment: 目标 1 回波延迟（采样数）= 10
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 580.0
+    rotation: 0
+    state: enabled
+- name: target2_delay
+  id: variable
+  parameters:
+    value: int(round(2.0 * target2_range / c * fs))
+    comment: 目标 2 回波延迟（采样数）= 20
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 660.0
+    rotation: 0
+    state: enabled
+- name: fft_len
+  id: variable
+  parameters:
+    value: '2000'
+    comment: FFT 点数（距离 bin 宽 18.74 m）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 740.0
+    rotation: 0
+    state: enabled
+- name: skip
+  id: variable
+  parameters:
+    value: '64'
+    comment: 跳过开头的延迟瞬态样本
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 820.0
+    rotation: 0
+    state: enabled
+- name: chirp_len
+  id: variable
+  parameters:
+    value: fft_len + skip
+    comment: 发射 chirp 总长度（采样数）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 900.0
+    rotation: 0
+    state: enabled
+- name: cmath
+  id: variable
+  parameters:
+    value: '__import__("cmath")'
+    comment: 供下方表达式使用（GRC 生成的脚本不默认导入 cmath）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 980.0
+    rotation: 0
+    state: enabled
+- name: chirp
+  id: variable
+  parameters:
+    value: 'tuple(cmath.exp(1j * 3.141592653589793 * slope * n * n / (fs * fs)) for n in range(chirp_len))'
+    comment: 'LFM chirp：exp(j*pi*slope*t^2)'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 1060.0
+    rotation: 0
+    state: enabled
+- name: tx
+  id: blocks_vector_source_x
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    vector: chirp
+    tags: ()
+    repeat: 'False'
+    vlen: '1'
+    comment: 发射 chirp（仿真波形）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 140.0
+    rotation: 0
+    state: enabled
+- name: dly1
+  id: blocks_delay
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    delay: target1_delay
+    num_ports: '1'
+    vlen: '1'
+    showports: 'False'
+    comment: 目标 1 回波
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 260.0
+    rotation: 0
+    state: enabled
+- name: dly2
+  id: blocks_delay
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    delay: target2_delay
+    num_ports: '1'
+    vlen: '1'
+    showports: 'False'
+    comment: 目标 2 回波
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 360.0
+    rotation: 0
+    state: enabled
+- name: echo2_gain
+  id: blocks_multiply_const_vxx
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    const: '0.6'
+    vlen: '1'
+    comment: 目标 2 幅度 0.6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 460.0
+    rotation: 0
+    state: enabled
+- name: echo
+  id: blocks_add_xx
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    num_inputs: '2'
+    vlen: '1'
+    comment: 两目标回波叠加
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 560.0
+    rotation: 0
+    state: enabled
+- name: mixer
+  id: blocks_multiply_conjugate_cc
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    vlen: '1'
+    comment: 发射 * conj(回波)，得到正频率差拍信号
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 680.0
+    rotation: 0
+    state: enabled
+- name: skiphead
+  id: blocks_skiphead
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    num_items: skip
+    vlen: '1'
+    comment: 跳过前 64 个瞬态样本
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 780.0
+    rotation: 0
+    state: enabled
+- name: head
+  id: blocks_head
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    num_items: fft_len
+    vlen: '1'
+    comment: 取 2000 个差拍样本
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 880.0
+    rotation: 0
+    state: enabled
+- name: s2v
+  id: blocks_stream_to_vector
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    num_items: fft_len
+    vlen: '1'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 980.0
+    rotation: 0
+    state: enabled
+- name: fft_blk
+  id: fft_vxx
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    fft_size: fft_len
+    forward: 'True'
+    window: window.hann(fft_len)
+    shift: 'False'
+    nthreads: '1'
+    comment: 2000 点距离 FFT（Hann 窗）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 1080.0
+    rotation: 0
+    state: enabled
+- name: mag
+  id: blocks_complex_to_mag_squared
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    vlen: fft_len
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 1200.0
+    rotation: 0
+    state: enabled
+- name: sink
+  id: blocks_vector_sink_x
+  parameters:
+    alias: ''
+    affinity: ''
+    type: float
+    vlen: fft_len
+    reserve_items: '1'
+    comment: 距离像（2000 点）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 1300.0
+    rotation: 0
+    state: enabled
+connections:
+- - tx
+  - '0'
+  - dly1
+  - '0'
+- - tx
+  - '0'
+  - dly2
+  - '0'
+- - dly2
+  - '0'
+  - echo2_gain
+  - '0'
+- - dly1
+  - '0'
+  - echo
+  - '0'
+- - echo2_gain
+  - '0'
+  - echo
+  - '1'
+- - tx
+  - '0'
+  - mixer
+  - '0'
+- - echo
+  - '0'
+  - mixer
+  - '1'
+- - mixer
+  - '0'
+  - skiphead
+  - '0'
+- - skiphead
+  - '0'
+  - head
+  - '0'
+- - head
+  - '0'
+  - s2v
+  - '0'
+- - s2v
+  - '0'
+  - fft_blk
+  - '0'
+- - fft_blk
+  - '0'
+  - mag
+  - '0'
+- - mag
+  - '0'
+  - sink
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.10.0

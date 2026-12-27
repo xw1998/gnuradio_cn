@@ -1,0 +1,399 @@
+options:
+  parameters:
+    alias: ''
+    author: BA4VIL
+    catch_exceptions: 'True'
+    category: 雷达探测例程
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: '线性调频（LFM/Chirp）脉冲压缩仿真：采样率 10 MHz，脉冲长度 100 采样（10 us），带宽 2 MHz（距离分辨率 c/(2B) ≈ 75 m）。目标回波延迟 300 采样（对应距离 c*300/(2*fs) ≈ 4497 m），叠加高斯噪声后用共轭翻转脉冲做匹配滤波，峰值出现在 399 号样点（扣掉脉冲宽度 99 得延迟 300 采样）。纯离线仿真，不涉及射频发射。'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: pulse_lfm_matched_filter
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: LFM 脉冲匹配滤波测距（脉冲压缩）
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 12.0
+    rotation: 0
+    state: enabled
+blocks:
+- name: fs
+  id: variable
+  parameters:
+    value: 10e6
+    comment: 采样率 (Hz)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 20.0
+    rotation: 0
+    state: enabled
+- name: c
+  id: variable
+  parameters:
+    value: '299792458.0'
+    comment: 光速 (m/s)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: pulse_len
+  id: variable
+  parameters:
+    value: '100'
+    comment: 脉冲长度（采样数），10 us
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 180.0
+    rotation: 0
+    state: enabled
+- name: chirp_bw
+  id: variable
+  parameters:
+    value: 2e6
+    comment: 调频带宽 (Hz)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 260.0
+    rotation: 0
+    state: enabled
+- name: target_delay
+  id: variable
+  parameters:
+    value: '300'
+    comment: 回波延迟（采样数），对应约 4497 m
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 340.0
+    rotation: 0
+    state: enabled
+- name: noise_amp
+  id: variable
+  parameters:
+    value: '0.1'
+    comment: 接收噪声幅度
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 420.0
+    rotation: 0
+    state: enabled
+- name: out_len
+  id: variable
+  parameters:
+    value: '1024'
+    comment: 匹配滤波输出样本数
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 500.0
+    rotation: 0
+    state: enabled
+- name: cmath
+  id: variable
+  parameters:
+    value: '__import__("cmath")'
+    comment: 供下方表达式使用（GRC 生成的脚本不默认导入 cmath）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 580.0
+    rotation: 0
+    state: enabled
+- name: pulse
+  id: variable
+  parameters:
+    value: 'tuple(cmath.exp(1j * 3.141592653589793 * chirp_bw * n * n / (pulse_len * fs)) for n in range(pulse_len))'
+    comment: 'LFM 脉冲：exp(j*pi*K*t^2)，K = B/T = chirp_bw*fs/pulse_len'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 660.0
+    rotation: 0
+    state: enabled
+- name: matched_taps
+  id: variable
+  parameters:
+    value: 'tuple(pulse[pulse_len - 1 - i].conjugate() for i in range(pulse_len))'
+    comment: 匹配滤波器抽头：脉冲的时间翻转 + 复共轭
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 740.0
+    rotation: 0
+    state: enabled
+- name: pri
+  id: variable
+  parameters:
+    value: '1000'
+    comment: 脉冲重复间隔（采样数），100 us，无模糊距离约 15 km
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 820.0
+    rotation: 0
+    state: enabled
+- name: frame
+  id: variable
+  parameters:
+    value: pulse + (0,) * (pri - pulse_len)
+    comment: 一帧 = LFM 脉冲 + 补零到重复间隔
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 900.0
+    rotation: 0
+    state: enabled
+- name: src
+  id: blocks_vector_source_x
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    vector: frame
+    tags: ()
+    repeat: 'True'
+    vlen: '1'
+    comment: 按脉冲重复间隔周期发射 LFM 脉冲（仿真波形）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 140.0
+    rotation: 0
+    state: enabled
+- name: dly
+  id: blocks_delay
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    delay: target_delay
+    num_ports: '1'
+    vlen: '1'
+    showports: 'False'
+    comment: 目标回波延迟 300 采样
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 260.0
+    rotation: 0
+    state: enabled
+- name: noise
+  id: analog_noise_source_x
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    noise_type: analog.GR_GAUSSIAN
+    amp: noise_amp
+    seed: '42'
+    comment: 高斯噪声
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 400.0
+    rotation: 0
+    state: enabled
+- name: add
+  id: blocks_add_xx
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: complex
+    num_inputs: '2'
+    vlen: '1'
+    comment: 回波 + 噪声
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 520.0
+    rotation: 0
+    state: enabled
+- name: mf
+  id: fir_filter_xxx
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: ccc
+    decim: '1'
+    taps: matched_taps
+    samp_delay: '0'
+    comment: 匹配滤波器（复数抽头）
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 640.0
+    rotation: 0
+    state: enabled
+- name: mag
+  id: blocks_complex_to_mag_squared
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    vlen: '1'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 760.0
+    rotation: 0
+    state: enabled
+- name: head
+  id: blocks_head
+  parameters:
+    alias: ''
+    affinity: ''
+    minoutbuf: '0'
+    maxoutbuf: '0'
+    type: float
+    num_items: out_len
+    vlen: '1'
+    comment: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 860.0
+    rotation: 0
+    state: enabled
+- name: sink
+  id: blocks_vector_sink_x
+  parameters:
+    alias: ''
+    affinity: ''
+    type: float
+    vlen: '1'
+    reserve_items: out_len
+    comment: 匹配滤波输出功率
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 260
+    - 960.0
+    rotation: 0
+    state: enabled
+connections:
+- - src
+  - '0'
+  - dly
+  - '0'
+- - dly
+  - '0'
+  - add
+  - '0'
+- - noise
+  - '0'
+  - add
+  - '1'
+- - add
+  - '0'
+  - mf
+  - '0'
+- - mf
+  - '0'
+  - mag
+  - '0'
+- - mag
+  - '0'
+  - head
+  - '0'
+- - head
+  - '0'
+  - sink
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.10.0

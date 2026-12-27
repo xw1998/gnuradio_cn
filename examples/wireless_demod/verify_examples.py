@@ -8,8 +8,9 @@
   3. fm_broadcast_file.grc / am_broadcast_file.grc 生成的脚本实际运行，输出 WAV 主音正确；
   4. wifi_80211_ofdm_loopback.grc / lte_ofdm_downlink_loopback.grc 生成的脚本实际运行，
      接收字节与发送载荷一致；
-  5. Qt 界面图（fm/am_broadcast_hackrf、wifi_2g4_monitor、lte_band_monitor）只做校验与
-     代码生成（运行需要 HackRF 硬件和桌面环境，不在自动自检范围）。
+  5. Qt 界面图（fm/am_broadcast_hackrf、nbfm_hackrf、airband_am_hackrf、wifi_2g4_monitor、
+     lte_band_monitor、adsb_1090_monitor）只做校验与代码生成
+     （运行需要 HackRF 硬件和桌面环境，不在自动自检范围）。
 
 用法：
     python verify_examples.py
@@ -44,7 +45,9 @@ if ROOT and ROOT not in sys.path:
 OFFLINE_GRCS = ["fm_broadcast_file.grc", "am_broadcast_file.grc"]
 LOOPBACK_GRCS = ["wifi_80211_ofdm_loopback.grc", "lte_ofdm_downlink_loopback.grc"]
 GUI_GRCS = ["fm_broadcast_hackrf.grc", "am_broadcast_hackrf.grc",
-            "wifi_2g4_monitor.grc", "lte_band_monitor.grc"]
+            "nbfm_hackrf.grc", "airband_am_hackrf.grc",
+            "wifi_2g4_monitor.grc", "lte_band_monitor.grc",
+            "adsb_1090_monitor.grc"]
 
 # 与 make_loopbacks 中写入的载荷一致（50 字节）
 LOOPBACK_PAYLOAD = {
