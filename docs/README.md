@@ -13,6 +13,7 @@
 | [portable/portable_package.md](portable/portable_package.md) | 便携包说明：结构、启动方式、中文化范围、原生 UTF-8 路径处理、AI 接入与 skill、验证与边界 |
 | [portable/windows_stability.md](portable/windows_stability.md) | Windows 运行稳定性：Win32 线程/优先级/亲和修复、运行期守护、gr-soapy/SoapyHackRF/libhackrf 补丁、`[Windows]` 配置项、内置 HackRF 与实测数据 |
 | [../examples/wireless_demod/README.md](../examples/wireless_demod/README.md) | 无线解调工作例程：FM/AM 广播实时与离线解调、NBFM、航空 VHF AM、802.11a/g 与 LTE 风格 OFDM 环回、WiFi/LTE/ADS-B 频段监视，含文件清单、用法、实测记录与边界说明（随包进入 GRC 示例浏览器） |
+| [../download/README.md](../download/README.md) | 便携包分卷下载（`download/` 目录）：`GNU Radio 3.10.12 中文便携版.zip.001/.002/.003`，7-Zip 直接解压或 `copy /b`/`cat` 合并，附合并后 SHA-256 |
 | [../examples/radar_demos/README.md](../examples/radar_demos/README.md) | 雷达探测工作例程：CW 多普勒测速、LFM 脉冲压缩测距、FMCW 双目标测距、二维距离-多普勒演示、SAR 点目标成像（距离-多普勒算法）与自检脚本；离线数值仿真、不触发射频，含实测说明（随包进入 GRC 示例浏览器） |
 | [portable/patches/](portable/patches/) | 第三方补丁：`libhackrf_transfer_count.patch`（在飞传输 4→8）、`soapyhackrf_stability.patch`（重启残留状态/虚假唤醒） |
 | [portable/grctl_cli_v1.md](portable/grctl_cli_v1.md) | `grctl` CLI v1 冻结接口：命令、JSON 信封、错误码、A1–A10 验收判据 |

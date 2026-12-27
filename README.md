@@ -24,7 +24,7 @@
 
 ### 1. 解压双击即用（无需任何设置）
 
-1. 解压 `GNU Radio 3.10.12 中文便携版.zip` 到任意目录——中文或带空格的路径都可以。
+1. 下载并合并便携包：`GNU Radio 3.10.12 中文便携版.zip`（约 235.8 MB）超过 Gitee 单文件与发行版附件上限，按 80 MiB 分三卷放在仓库 **`download/`** 目录（`.zip.001` / `.zip.002` / `.zip.003`）。用 7-Zip 直接解压 `.zip.001`，或按 `download/README.md` 用 `copy /b` / `cat` 合并成一个 zip（合并后 SHA-256 `383cd62f2937cac8970a3fee1500adc475fc0f4f64820ebfd083546f7187968a`），再解压到任意目录——中文或带空格的路径都可以。
 2. 双击文件夹里的 **`GNU Radio 中文便携版.exe`**，中文 GRC 图形界面直接打开，即可使用。
 
 不需要安装 MSYS2 / Python / Qt / GTK，不需要打开命令行，不需要运行任何脚本，也不需要管理员权限。首次启动会稍慢（生成字节码缓存），之后正常；整个文件夹可以随意移动、复制、改名，移动后再双击 exe 照样可用。
@@ -113,12 +113,13 @@ examples/wireless_demod/                 无线解调工作例程（FM/AM 广播
 examples/radar_demos/                    雷达探测工作例程（CW 多普勒、LFM 匹配滤波、FMCW 测距、二维距离-多普勒、SAR 点目标成像、自检脚本；离线仿真，随包进入 GRC 示例浏览器）
 docs/portable/grctl_cli_v1.md            grctl CLI v1 冻结接口与验收判据
 docs/portable/grctl_mcp_v1.md            grctl-mcp v1 冻结接口与验收判据
+download/                                便携包分卷下载：GNU Radio 3.10.12 中文便携版.zip.001/.002/.003 + 合并说明 README.md
 portable_launcher/                       原生启动器源码（launcher.c / 图标 / 清单 / 版本资源；产出包根 exe）
 skill/gnuradio-portable/                 AI 技能文件夹（SKILL.md + references/）
 （其余为 GNU Radio 3.10.12 源码树，可用于从源码构建）
 ```
 
-发行便携包（约 235 MB）不放进 Git 仓库；仓库保存源码、构建/验证脚本与全部文档。
+发行便携包（约 235.8 MB）因超过 Gitee 单文件 100 MB 与发行版附件 200 MB 上限，按 80 MiB 分三卷放在仓库 `download/` 目录（`GNU Radio 3.10.12 中文便携版.zip.001` / `.002` / `.003`，合并与校验方法见 `download/README.md`）；其余仓库内容为源码、构建/验证脚本与全部文档。
 
 ## 验证摘要
 
